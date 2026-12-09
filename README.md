@@ -21,6 +21,6 @@ Press **C** (or **Escape**) to hide or show the controls. Click the canvas to re
 
 ## Reconstruction
 
-The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered, proportionally scaled 640 × 480 interface overlay. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival.
+The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered 640 × 480 reference overlay. The controls keep their compact size on larger windows and shrink only when necessary. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival.
 
 The motion engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. The application runs natively in the browser without Shockwave emulation.
