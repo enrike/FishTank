@@ -30,13 +30,14 @@
 body{display:block}
 #stage{width:100%;height:100%;background:transparent;transform:none}
 #tank{width:100%;height:100%}
-#controls{width:min(640px,100%);height:auto;min-height:74px}
-.sliders{grid-template-rows:repeat(3,30px)}
+#panel{inset:auto;left:50%;top:50%;width:640px;height:480px;transform:translate(-50%,-50%) scale(var(--ui-scale,1));transform-origin:center}
+#controls{width:640px;height:74px}
+.sliders{grid-template-rows:repeat(2,30px)}
 #help p{max-width:calc(100% - 32px)}
 #helpArt{max-width:calc(100% - 32px);height:auto}
 #history{position:absolute;left:12px;bottom:12px;max-width:min(360px,calc(100% - 85px));font:10px/1.5 Verdana,Arial,sans-serif;color:#555}
-@media(max-width:540px){#controls{grid-template-columns:116px minmax(0,1fr) 43px}.sliders{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,30px)}}
-@media(max-width:400px){#controls{grid-template-columns:minmax(0,1fr) 43px}.sliders{grid-column:1;grid-row:2}.actions{grid-column:2;grid-row:1 / span 2}#colors{grid-template-columns:23px 1fr;justify-self:start}}
+
+
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div class="hint">Change the parameters to initialize a situation... (C: toggle controls)</div><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><label id="trailsLabel"><input type="checkbox" id="trails"> trails</label></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"></button><button id="start" aria-label="Start"></button><button id="reset" aria-label="Reset"></button></div></div></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C to hide or show the Control Panel, or click the canvas to reveal it.
 Press Enter to pause/resume the animation.
 Move sliders to set different situations
@@ -61,10 +62,10 @@ function art(id,alt){const im=new Image();im.alt=alt||'';im.className='art';tran
 transparentArt($('title'),assets[12121]);$('helpArt').src=assets.example;
 $('helpBtn').append(art(15483,'Help'));$('start').append(art(27192,'start'));$('reset').append(art(27303,'reset'));$('back').append(art(12094,'Back'));
 document.documentElement.style.setProperty('--track',`url(${assets[9213]})`);document.documentElement.style.setProperty('--thumb',`url(${assets[27354]})`);
-const specs=[['rotation','Rotation Speed',0,20],['change','Change Rate',0,100],['opacity','Transparency',0,100],['orbit','Orbit',0,20],['size','Random Size',7,80],['num','Num of objects',1,100],['gravity','Gravity',0,100]];
+const specs=[['rotation','Rotation Speed',0,20],['change','Change Rate',0,100],['opacity','Transparency',0,100],['orbit','Orbit',0,20],['size','Random Size',7,80],['num','Num of objects',1,100]];
 // Gravity is a separate control, compactly placed above the control strip.
 function slider(key,label,min,max,parent){let el=document.createElement('div');el.className='param';const caption=document.createElement('label');caption.className='caption';caption.htmlFor=key;caption.textContent=label;const val=document.createElement('span');val.className='value';caption.append(val);let input=document.createElement('input');input.type='range';input.className='range';input.id=key;input.min=min;input.max=max;input.value=s[key];input.setAttribute('aria-label',label);el.append(caption,input);parent.append(el);const show=()=>{val.textContent=' '+s[key]};input.addEventListener('input',()=>{s[key]=Number(input.value);show();if(key==='num')syncCount();if(key==='size')objects.forEach(o=>o.scale=scaleFor(o));dirty=true;});show();if(key==='rotation'||key==='orbit'){let b=document.createElement('button');b.className='dir';b.title='Reverse '+label;b.setAttribute('aria-label',b.title);const i=art(27262);b.append(i);b.onclick=()=>{let k=key==='rotation'?'spin':'orbital';s[k]*=-1;i.style.transform=`scaleX(${s[k]})`};el.append(b);}return el}
-for(const spec of specs)slider(...spec,$('sliders'));
+for(const spec of specs)slider(...spec,$('sliders'));const grav=slider('gravity','Gravity',0,100,panel);grav.style.cssText='position:absolute;bottom:78px;left:131px;width:144px;background:transparent;padding:0';
 function colors(){ $('dom').value=s.dominant;$('bg').value=s.background;const [r,g,b]=rgb(s.background);panel.classList.toggle('dark',.2126*r+.7152*g+.0722*b<135);}
 $('dom').addEventListener('input',e=>{s.dominant=e.target.value;objects.forEach(o=>{o.color=randomColor();o.target=randomColor()});dirty=true;});
 $('bg').addEventListener('input',e=>{s.background=e.target.value;colors();dirty=true;});
@@ -80,7 +81,7 @@ function start(){if(!running)newSituation();running=true;paused=false;panel.hidd
 function showPanel(){panel.hidden=false;c.style.cursor='default';}
 function toggleControls(){if(panel.hidden)showPanel();else{panel.hidden=true;c.style.cursor='none';}}
 function togglePause(){if(!running){start();return}paused=!paused;$('paused').hidden=!paused;}
-$('start').onclick=start;$('reset').onclick=()=>{s={...defaults};for(const [k] of specs){let el=$(k);el.value=s[k];el.dispatchEvent(new Event('input'))}document.querySelectorAll('.dir img').forEach(im=>im.style.transform='');$('trails').checked=false;colors();newSituation();paused=false;$('paused').hidden=true;};$('helpBtn').onclick=()=>{$('help').hidden=false};$('back').onclick=()=>{$('help').hidden=true};
+$('start').onclick=start;$('reset').onclick=()=>{s={...defaults};for(const [k] of [...specs,['gravity']]){let el=$(k);el.value=s[k];el.dispatchEvent(new Event('input'))}document.querySelectorAll('.dir img').forEach(im=>im.style.transform='');$('trails').checked=false;colors();newSituation();paused=false;$('paused').hidden=true;};$('helpBtn').onclick=()=>{$('help').hidden=false};$('back').onclick=()=>{$('help').hidden=true};
 c.addEventListener('pointerdown',()=>{if(panel.hidden)showPanel()});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
@@ -99,6 +100,7 @@ function frame(t){let dt=last?Math.min(100,t-last):0;last=t;if(running&&!paused)
 function fit(){
  const oldW=W,oldH=H;
  W=Math.max(1,$('stage').clientWidth);H=Math.max(1,$('stage').clientHeight);
+ panel.style.setProperty('--ui-scale',Math.min(W/640,H/480));
  if(W===oldW&&H===oldH&&c.width===W&&c.height===H)return;
  const dpr=Math.min(window.devicePixelRatio||1,2);
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
