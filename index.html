@@ -130,12 +130,17 @@ body{display:block}
  #audioGrid select{min-height:38px;font-size:13px}
  #audioGrid output{font-size:11px}
 }
+
+#audioGrid .engineToggle{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#audioGrid .engineToggle button{font-size:11px;text-align:center;padding:6px;min-height:28px}
+#audioGrid .engineToggle button[aria-pressed=false]{background:#fff;color:#555}
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){#audioGrid .engineToggle button{min-height:44px;font-size:13px}}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="soundBtn" aria-controls="audioPanel" aria-expanded="false">Sound</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><button id="audioEnable" aria-pressed="false">Enable sound</button><button id="audioClose" aria-label="Close sound controls">Close</button></header><div id="audioGrid"></div><output id="audioStatus" aria-live="polite">Sound off</output></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
-Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters respond to neighbour changes or proximity.
+Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce plucks on polygon collisions by default; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -176,7 +181,7 @@ function randomColor(){let d=rgb(s.dominant),mix=rand(.18,.95),noise=rand(35,150
 function scaleFor(o){return (7+(s.size-7)*o.rsize)/40}
 function makeObject(){let o={x:rand(0,W),y:rand(0,H),vx:rand(-1.1,1.1),vy:rand(-1.1,1.1),angle:rand(0,TAU),phase:rand(0,TAU),rsize:Math.random(),spin:rand(.35,1.5),orbit:rand(.35,1.2),color:randomColor(),target:randomColor(),next:rand(15,100),flip:Math.random()>.5?-1:1,skew:rand(-.35,.35)};o.scale=scaleFor(o);return o}
 function syncCount(){while(objects.length<s.num)objects.push(makeObject());objects.length=s.num}
-function newSituation(){objects=[];syncCount();dirty=true;acc=0}
+function newSituation(){objects=[];syncCount();resetContacts();dirty=true;acc=0}
 function showPanel(){panel.hidden=false;c.style.cursor='default';}
 function toggleControls(){if(panel.hidden)showPanel();else{panel.hidden=true;c.style.cursor='none';}}
 function togglePause(){paused=!paused;$('paused').hidden=!paused;$('mobilePause').textContent=paused?'Resume':'Pause';}
@@ -203,9 +208,9 @@ document.addEventListener('keydown',e=>{
 });
 // Reimplemented motion: attraction to the nearest similarly colored object, orbiting
 // and individual rotation. The exact compiled Lingo equations were not recovered.
-function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100;for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}if(audioActive()&&audioSettings.encounters>0)observeEncounter(o,near);if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx;o.y+=o.vy;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}}}
+function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100;for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}if(encounterActive()&&audioSettings.trigger!=='Collision')observeEncounter(o,near);if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx;o.y+=o.vy;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}}}
 function draw(){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.background;ctx.fillRect(0,0,W,H);}ctx.globalAlpha=clamp(s.opacity/100,0,1);ctx.lineJoin='miter';for(const o of objects){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);ctx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);ctx.fillStyle=`rgb(${o.color.map(Math.round).join(',')})`;ctx.strokeStyle='#151515';ctx.lineWidth=1/Math.max(.15,o.scale);ctx.fill(shape);if(s.stroke)ctx.stroke(shape);ctx.restore()}ctx.globalAlpha=1;dirty=false;}
-function frame(t){let dt=last?Math.min(100,t-last):0;last=t;if(running&&!paused){acc+=dt;while(acc>=1000/30){step();acc-=1000/30;}draw()}else if(dirty)draw();updateAudio(t);requestAnimationFrame(frame)}
+function frame(t){let dt=last?Math.min(100,t-last):0;last=t;if(running&&!paused){acc+=dt;while(acc>=1000/30){step();if(encounterActive()&&audioSettings.trigger==='Collision')scanCollisions();else collisionContacts=null;acc-=1000/30;}draw()}else if(dirty)draw();updateAudio(t);requestAnimationFrame(frame)}
 function fit(){
  const oldW=W,oldH=H;
  W=Math.max(1,$('stage').clientWidth);H=Math.max(1,$('stage').clientHeight);
@@ -221,21 +226,44 @@ function fit(){
 }
 
 /* Native synthesis. No samples or external dependencies. */
-const audioSettings={continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:.35,density:30,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',trigger:'Neighbour'};
+const audioSettings={continuousOn:true,encountersOn:true,continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:.35,density:100,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',trigger:'Collision'};
 let ac=null,masterBus=null,continuousBus=null,encounterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,lastSelection=-Infinity,eventTokens=1,lastTokenTime=0,continuousPool=[],encounterPool=[],voiceTargets=[];
 const ag=$('audioGrid');
+let collisionContacts=null;
+const collisionIds=new WeakMap();let nextCollisionId=1;
+function collisionId(o){if(!collisionIds.has(o))collisionIds.set(o,nextCollisionId++);return collisionIds.get(o);}
+function resetContacts(){collisionContacts=null;for(const o of objects){o.audioNeighbour=undefined;o.audioClose=false;o.audioCooldown=0;}}
+function encounterActive(){return audioActive()&&audioSettings.encountersOn&&audioSettings.encounters>0;}
+const engineRow=document.createElement('div');engineRow.className='engineToggle';ag.append(engineRow);
+function engineToggle(key,label){
+ const button=document.createElement('button');button.type='button';
+ function show(){button.textContent=label+': '+(audioSettings[key]?'ON':'OFF');button.setAttribute('aria-pressed',String(audioSettings[key]));}
+ button.onclick=()=>{
+  audioSettings[key]=!audioSettings[key];show();lastSelection=-Infinity;
+  if(key==='encountersOn'){
+   resetContacts();
+   if(ac&&!audioSettings[key]){
+    const t=ac.currentTime;
+    for(const v of encounterPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.until=t+.09;}
+   }
+  }
+  if(ac){const bus=key==='continuousOn'?continuousBus:encounterBus;const level=key==='continuousOn'?audioSettings.continuous:audioSettings.encounters;smooth(bus.gain,audioSettings[key]?level/100:0,ac.currentTime,.02);}
+ };
+ engineRow.append(button);show();
+}
+engineToggle('continuousOn','Continuous');engineToggle('encountersOn','Encounters');
 function audioRange(key,label,min,max,step,suffix=''){
  const l=document.createElement('label'), title=document.createElement('span'), out=document.createElement('output'), i=document.createElement('input');
  title.textContent=label;i.type='range';i.min=min;i.max=max;i.step=step;i.value=audioSettings[key];i.setAttribute('aria-label',label);
  const show=()=>{out.textContent=String(audioSettings[key])+suffix;};
- i.oninput=()=>{audioSettings[key]=Number(i.value);show();lastSelection=-Infinity;};
+ i.oninput=()=>{const old=audioSettings[key];audioSettings[key]=Number(i.value);show();lastSelection=-Infinity;if(key==='encounters'&&(old===0||audioSettings[key]===0))resetContacts();};
  l.append(title,out,i);ag.append(l);show();
 }
 function audioSelect(key,label,options){
  const l=document.createElement('label'),title=document.createElement('span'),i=document.createElement('select');
  title.textContent=label;i.setAttribute('aria-label',label);
  for(const value of options){const option=document.createElement('option');option.value=value;option.textContent=value;i.append(option);}
- i.value=audioSettings[key];i.onchange=()=>{audioSettings[key]=i.value;};
+ i.value=audioSettings[key];i.onchange=()=>{audioSettings[key]=i.value;if(key==='trigger')resetContacts();};
  l.append(title,i);ag.append(l);
 }
 audioRange('continuous','Continuous',0,100,1,'%');
@@ -250,7 +278,7 @@ audioRange('encounterVoices','Encounter voices',1,64,1);
 audioRange('eventRate','Event rate',1,100,1,'/s');
 audioRange('distance','Proximity radius',8,160,1,' px');
 audioSelect('timbre','Timbre',['Sine','FM']);
-audioSelect('trigger','Encounter trigger',['Neighbour','Proximity','Both']);
+audioSelect('trigger','Encounter trigger',['Collision','Neighbour','Proximity','Both']);
 audioRange('master','Master',0,100,1,'%');
 function showAudio(open){$('audioPanel').hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));}
 $('soundBtn').onclick=()=>showAudio($('audioPanel').hidden);
@@ -278,7 +306,7 @@ function makeVoice(bus){
 }
 function destroyVoice(v){try{v.carrier.stop();v.mod.stop();}catch{}for(const n of [v.carrier,v.mod,v.index,v.amp,v.pan])if(n)n.disconnect();}
 function stopAudio(){
- audioEnabled=false;
+ audioEnabled=false;resetContacts();
  if(ac){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  for(const v of encounterPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.until=t+.09;}
  for(const v of continuousPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.object=null;v.ready=t+.09;}
@@ -292,7 +320,7 @@ $('audioEnable').onclick=async()=>{
  try{
   if(!ac)makeAudio();await ac.resume();if(ac.state!=='running')throw Error('Audio context did not start');
   audioEnabled=true;eventTokens=1;lastTokenTime=ac.currentTime;lastSelection=-Infinity;lastAudioTick=-Infinity;
-  for(const o of objects){o.audioNeighbour=undefined;o.audioClose=false;o.audioCooldown=0;}
+  resetContacts();
   $('audioEnable').textContent='Mute';$('audioEnable').setAttribute('aria-pressed','true');$('audioStatus').textContent='Sound on';
  }catch(err){stopAudio();$('audioStatus').textContent=String(err.message||err);}
  finally{audioBusy=false;$('audioEnable').disabled=false;}
@@ -317,10 +345,10 @@ function updateAudio(t){
  if(t-lastAudioTick<40)return;lastAudioTick=t;
  const now=ac.currentTime,active=audioActive();
  smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
- smooth(continuousBus.gain,audioSettings.continuous/100,now,.04);
- smooth(encounterBus.gain,audioSettings.encounters/100,now,.04);
+ smooth(continuousBus.gain,audioSettings.continuousOn?audioSettings.continuous/100:0,now,.04);
+ smooth(encounterBus.gain,audioSettings.encountersOn?audioSettings.encounters/100:0,now,.04);
  if(!active)return;
- const count=audioSettings.continuous>0?Math.min(audioSettings.continuousVoices,objects.length):0;
+ const count=audioSettings.continuousOn&&audioSettings.continuous>0?Math.min(audioSettings.continuousVoices,objects.length):0;
  // Fade surplus voices before disconnecting them.
  for(let i=count;i<continuousPool.length;i++){
   const v=continuousPool[i];if(!v.retire){v.retire=now+.16;smooth(v.amp.gain,0,now,.025);}
@@ -347,6 +375,46 @@ function updateAudio(t){
  // Retire finished encounter voices if the limit has been lowered.
  for(let i=encounterPool.length-1;i>=audioSettings.encounterVoices;i--)if(encounterPool[i].until<=now){destroyVoice(encounterPool[i]);encounterPool.splice(i,1);}
 }
+// Match the exact transform used by draw(), then test convex quadrilaterals.
+function collisionShape(o){
+ const cos=Math.cos(o.angle),sin=Math.sin(o.angle),scale=o.scale;
+ const points=vertices.map(([x,y])=>{
+  const u=scale*(o.flip*x+o.skew*y),v=scale*y;
+  return [o.x+cos*u-sin*v,o.y+sin*u+cos*v];
+ });
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(const [x,y] of points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+ const axes=points.map(([x,y],i)=>{const p=points[(i+1)%points.length];return [y-p[1],p[0]-x];});
+ return {o,id:collisionId(o),points,axes,minX,maxX,minY,maxY};
+}
+function polygonsTouch(a,b){
+ for(const axes of [a.axes,b.axes])for(const [x,y] of axes){
+  let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+  for(const p of a.points){const d=p[0]*x+p[1]*y;amin=Math.min(amin,d);amax=Math.max(amax,d);}
+  for(const p of b.points){const d=p[0]*x+p[1]*y;bmin=Math.min(bmin,d);bmax=Math.max(bmax,d);}
+  if(amax<bmin||bmax<amin)return false;
+ }
+ return true;
+}
+function scanCollisions(){
+ const shapes=objects.map(collisionShape).sort((a,b)=>a.minX-b.minX);
+ const previous=collisionContacts,current=new Set();
+ for(let i=0;i<shapes.length;i++){
+  const a=shapes[i];
+  for(let j=i+1;j<shapes.length;j++){
+   const b=shapes[j];if(b.minX>a.maxX)break;
+   if(a.maxY<b.minY||b.maxY<a.minY||!polygonsTouch(a,b))continue;
+   const key=a.id<b.id?a.id+':'+b.id:b.id+':'+a.id;
+   current.add(key);
+   if(previous&&!previous.has(key)){
+    const o=a.o,p=b.o;
+    const source={x:(o.x+p.x)/2,color:o.color.map((v,k)=>(v+p.color[k])/2)};
+    playEncounter(source,Math.hypot(o.vx-p.vx,o.vy-p.vy));
+   }
+  }
+ }
+ collisionContacts=current;
+}
 function observeEncounter(o,near){
  const old=o.audioNeighbour,wasClose=!!o.audioClose;
  const d=near?Math.hypot(near.x-o.x,near.y-o.y):Infinity;
@@ -356,20 +424,24 @@ function observeEncounter(o,near){
  const neighbour=old!==near,proximity=close&&!wasClose,mode=audioSettings.trigger;
  if(!((mode!=='Proximity'&&neighbour)||(mode!=='Neighbour'&&proximity)))return;
  const t=ac.currentTime;
- if(t<(o.audioCooldown||0)||Math.random()>=audioSettings.density/100)return;
+ if(t<(o.audioCooldown||0))return;
+ if(playEncounter(o,Math.hypot(o.vx-near.vx,o.vy-near.vy)))o.audioCooldown=t+.12;
+}
+function playEncounter(source,relative){
+ if(Math.random()>=audioSettings.density/100)return false;
+ const t=ac.currentTime;
  eventTokens=Math.min(2,eventTokens+Math.max(0,t-lastTokenTime)*audioSettings.eventRate);lastTokenTime=t;
- if(eventTokens<1)return;
+ if(eventTokens<1)return false;
  let v=encounterPool.slice(0,audioSettings.encounterVoices).find(v=>v.until<=t);
  if(!v&&encounterPool.length<audioSettings.encounterVoices){v=makeVoice(encounterBus);encounterPool.push(v);}
- if(!v)return; // No voice stealing: preserve the current resonance tails.
- eventTokens--;o.audioCooldown=t+.12;
- const [f,m,depth,p]=colourSound(o);
- const relative=Math.hypot(o.vx-near.vx,o.vy-near.vy);
+ if(!v)return false; // Preserve current resonance tails.
+ eventTokens--;
+ const [f,m,depth,p]=colourSound(source);
  const level=(.06+.24*clamp(relative/5,0,1))/Math.sqrt(Math.max(1,audioSettings.encounterVoices/4));
  const end=t+audioSettings.decay;
  v.carrier.frequency.setValueAtTime(f,t);v.mod.frequency.setValueAtTime(m,t);v.index.gain.setValueAtTime(depth,t);
  if(v.pan)v.pan.pan.setValueAtTime(p,t);
- const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(level,t+.006);g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);v.until=end+.012;
+ const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(level,t+.006);g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);v.until=end+.012;return true;
 }
 document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(masterBus.gain,document.hidden?0:audioSettings.master/100,ac.currentTime,.025);}});
 
