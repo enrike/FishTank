@@ -2,17 +2,25 @@
 
 An interactive generative graphics application originally developed in Macromedia Director in 2001, reconstructed from its Shockwave `.dcr` file for modern browsers using HTML5 Canvas and vanilla JavaScript.
 
-## Run
+## Getting started
 
-Download `index.html` and open it in a web browser. No installation, server, plugins, external libraries or internet connection are required.
+Download [index.html](index.html) and open it in a web browser. No installation, server, plugins, external libraries or internet connection are required.
 
-## Features
+## Controls
 
-- Generative polygon animation with adjustable rotation, orbit, gravity, transparency, size, object count and rate of change.
-- Visual trails and the original colour palette.
-- Recovered interface graphics, logo and help material.
-- Original 640 × 480 stage, scaled to fit the browser window.
+- **Dominant Color:** choose the base colour of the animated polygons.
+- **Background Color:** independently choose the canvas background.
+- **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
+- **Change Rate:** adjust the rate of colour changes.
+- **Random Size / Num of objects:** control polygon size and population.
+- **Gravity:** adjust attraction between objects.
+- **Transparency / Trails:** adjust opacity and leave visual traces.
+- **Start / Reset / Help:** launch the animation, restore defaults or view the original help.
+
+During animation, click the canvas or press a key to reveal the controls. Press Enter to pause or resume and Escape to toggle the controls.
 
 ## Reconstruction
 
-This version reuses visual assets recovered from the original Director file. The animation engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. It runs natively in the browser, without Shockwave emulation.
+The original 640 × 480 stage scales to fit the browser window. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout.
+
+The motion engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. The application runs natively in the browser without Shockwave emulation.
