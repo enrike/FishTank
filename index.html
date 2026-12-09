@@ -131,16 +131,12 @@ body{display:block}
  #audioGrid output{font-size:11px}
 }
 
-#audioGrid .engineToggle{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#audioGrid .engineToggle button{font-size:11px;text-align:center;padding:6px;min-height:28px}
-#audioGrid .engineToggle button[aria-pressed=false]{background:#fff;color:#555}
-@media (max-width:700px), (pointer:coarse) and (max-width:1000px){#audioGrid .engineToggle button{min-height:44px;font-size:13px}}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="soundBtn" aria-controls="audioPanel" aria-expanded="false">Sound</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><button id="audioEnable" aria-pressed="false">Enable sound</button><button id="audioClose" aria-label="Close sound controls">Close</button></header><div id="audioGrid"></div><output id="audioStatus" aria-live="polite">Sound off</output></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
-Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce two independent resonant sounds on polygon collisions, one per object, by default. Modal synthesis uses inharmonic partials shaped by each polygon's geometry and colour; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
+Open Sound to enable the modal synthesis engine. Each polygon collision excites two independent resonant spectra shaped by the objects' geometry and colour. Neighbour and proximity triggers are also available.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -226,37 +222,19 @@ function fit(){
 }
 
 /* Native synthesis. No samples or external dependencies. */
-const audioSettings={continuousOn:true,encountersOn:true,continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:1.2,modes:8,density:100,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',encounterTimbre:'Modal',trigger:'Collision'};
-let ac=null,masterBus=null,continuousBus=null,encounterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,lastSelection=-Infinity,eventTokens=1,lastTokenTime=0,continuousPool=[],encounterPool=[],voiceTargets=[];
+const audioSettings={low:55,high:1800,harmonicity:25,decay:1.2,modes:8,density:100,encounterVoices:16,eventRate:20,distance:45,master:33,trigger:'Collision'};
+let ac=null,masterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 let collisionContacts=null;
 const collisionIds=new WeakMap();let nextCollisionId=1;
 function collisionId(o){if(!collisionIds.has(o))collisionIds.set(o,nextCollisionId++);return collisionIds.get(o);}
 function resetContacts(){collisionContacts=null;for(const o of objects){o.audioNeighbour=undefined;o.audioClose=false;o.audioCooldown=0;}}
-function encounterActive(){return audioActive()&&audioSettings.encountersOn&&audioSettings.encounters>0;}
-const engineRow=document.createElement('div');engineRow.className='engineToggle';ag.append(engineRow);
-function engineToggle(key,label){
- const button=document.createElement('button');button.type='button';
- function show(){button.textContent=label+': '+(audioSettings[key]?'ON':'OFF');button.setAttribute('aria-pressed',String(audioSettings[key]));}
- button.onclick=()=>{
-  audioSettings[key]=!audioSettings[key];show();lastSelection=-Infinity;
-  if(key==='encountersOn'){
-   resetContacts();
-   if(ac&&!audioSettings[key]){
-    const t=ac.currentTime;
-    for(const v of encounterPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.until=t+.09;}
-   }
-  }
-  if(ac){const bus=key==='continuousOn'?continuousBus:encounterBus;const level=key==='continuousOn'?audioSettings.continuous:audioSettings.encounters;smooth(bus.gain,audioSettings[key]?level/100:0,ac.currentTime,.02);}
- };
- engineRow.append(button);show();
-}
-engineToggle('continuousOn','Continuous');engineToggle('encountersOn','Encounters');
+function encounterActive(){return audioActive()&&audioSettings.master>0;}
 function audioRange(key,label,min,max,step,suffix=''){
  const l=document.createElement('label'), title=document.createElement('span'), out=document.createElement('output'), i=document.createElement('input');
  title.textContent=label;i.type='range';i.min=min;i.max=max;i.step=step;i.value=audioSettings[key];i.setAttribute('aria-label',label);
  const show=()=>{out.textContent=String(audioSettings[key])+suffix;};
- i.oninput=()=>{const old=audioSettings[key];audioSettings[key]=Number(i.value);show();lastSelection=-Infinity;if(key==='encounters'&&(old===0||audioSettings[key]===0))resetContacts();};
+ i.oninput=()=>{const old=audioSettings[key];audioSettings[key]=Number(i.value);show();if(key==='master'&&(old===0||audioSettings[key]===0))resetContacts();};
  l.append(title,out,i);ag.append(l);show();
 }
 function audioSelect(key,label,options){
@@ -266,19 +244,14 @@ function audioSelect(key,label,options){
  i.value=audioSettings[key];i.onchange=()=>{audioSettings[key]=i.value;if(key==='trigger')resetContacts();};
  l.append(title,i);ag.append(l);
 }
-audioRange('continuous','Continuous',0,100,1,'%');
-audioRange('encounters','Encounters',0,100,1,'%');
 audioRange('low','Low frequency',30,1000,1,' Hz');
 audioRange('high','High frequency',100,8000,10,' Hz');
 audioRange('harmonicity','Harmonicity',0,100,1,'%');
 audioRange('decay','Decay',.03,5,.01,' s');
 audioRange('density','Density',0,100,1,'%');
-audioRange('continuousVoices','Continuous voices',1,128,1);
-audioRange('encounterVoices','Encounter voices',2,64,1);
+audioRange('encounterVoices','Polyphony',2,64,1);
 audioRange('eventRate','Event rate',1,100,1,'/s');
 audioRange('distance','Proximity radius',8,160,1,' px');
-audioSelect('timbre','Continuous timbre',['Sine','FM']);
-audioSelect('encounterTimbre','Encounter timbre',['Modal','Sine','FM']);
 audioRange('modes','Resonant partials',2,12,1);
 audioSelect('trigger','Encounter trigger',['Collision','Neighbour','Proximity','Both']);
 audioRange('master','Master',0,100,1,'%');
@@ -290,8 +263,6 @@ function smooth(p,value,t,tc=.04){p.setTargetAtTime(value,t,tc);}
 function makeAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported');
  ac=new AC();masterBus=ac.createGain();masterBus.gain.value=0;
- continuousBus=ac.createGain();continuousBus.gain.value=0;encounterBus=ac.createGain();encounterBus.gain.value=0;
- continuousBus.connect(masterBus);encounterBus.connect(masterBus);
  const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=12;compressor.ratio.value=8;compressor.attack.value=.003;compressor.release.value=.15;
  const limiter=ac.createWaveShaper();const curve=new Float32Array(4097);
  for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
@@ -299,14 +270,12 @@ function makeAudio(){
  masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
 }
 function makeVoice(bus){
- const carrier=ac.createOscillator(),mod=ac.createOscillator(),index=ac.createGain(),amp=ac.createGain(),tone=ac.createGain(),pan=ac.createStereoPanner?ac.createStereoPanner():null;
- carrier.type='sine';mod.type='sine';index.gain.value=0;amp.gain.value=0;
- mod.connect(index);index.connect(carrier.frequency);carrier.connect(tone);tone.connect(amp);
+ const amp=ac.createGain(),pan=ac.createStereoPanner?ac.createStereoPanner():null;
+ amp.gain.value=0;
  if(pan){amp.connect(pan);pan.connect(bus);}else amp.connect(bus);
- carrier.start();mod.start();
- return {carrier,mod,index,amp,tone,pan,partials:[],object:null,ready:0,until:0,retire:0};
+ return {amp,pan,partials:[],until:0};
 }
-function destroyVoice(v){try{v.carrier.stop();v.mod.stop();}catch{}for(const p of v.partials){try{p.osc.stop();}catch{}p.osc.disconnect();p.gain.disconnect();}for(const n of [v.carrier,v.mod,v.index,v.amp,v.tone,v.pan])if(n)n.disconnect();}
+function destroyVoice(v){for(const p of v.partials){try{p.osc.stop();}catch{}p.osc.disconnect();p.gain.disconnect();}v.amp.disconnect();if(v.pan)v.pan.disconnect();}
 function ensurePartials(v,count){
  while(v.partials.length<count){
   const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';gain.gain.value=0;
@@ -320,7 +289,6 @@ function stopAudio(){
  audioEnabled=false;resetContacts();
  if(ac){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  for(const v of encounterPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.until=t+.09;}
- for(const v of continuousPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.object=null;v.ready=t+.09;}
  const old=ac;setTimeout(()=>{if(!audioEnabled&&ac===old&&old.state==='running')old.suspend().catch(()=>{});},150);}
  $('audioEnable').textContent='Enable sound';$('audioEnable').setAttribute('aria-pressed','false');$('audioStatus').textContent='Sound off';
 }
@@ -330,7 +298,7 @@ $('audioEnable').onclick=async()=>{
  audioBusy=true;$('audioEnable').disabled=true;
  try{
   if(!ac)makeAudio();await ac.resume();if(ac.state!=='running')throw Error('Audio context did not start');
-  audioEnabled=true;eventTokens=1;lastTokenTime=ac.currentTime;lastSelection=-Infinity;lastAudioTick=-Infinity;
+  audioEnabled=true;eventTokens=1;lastTokenTime=ac.currentTime;lastAudioTick=-Infinity;
   resetContacts();
   $('audioEnable').textContent='Mute';$('audioEnable').setAttribute('aria-pressed','true');$('audioStatus').textContent='Sound on';
  }catch(err){stopAudio();$('audioStatus').textContent=String(err.message||err);}
@@ -355,55 +323,19 @@ function soundGeometry(o){
  shapeAudioCache.set(o,result);return result;
 }
 // Colour and geometry jointly determine the identity of each oscillator.
-function colourSound(o,timbre=audioSettings.timbre){
+function colourSound(o){
  const red=clamp(o.color[0]/255,0,1),green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
  const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
  const geo=soundGeometry(o);
  const pitch=clamp(.65*red+.12*green+.08*blue+.12*(1-geo.size)+.03*(1-geo.compactness),0,1);
  const f=low*Math.pow(high/low,pitch);
- const rawRatio=.5+green*4.5+(1-geo.compactness)*2,h=audioSettings.harmonicity/100;
- const ratio=rawRatio*(1-h)+Math.max(1,Math.round(rawRatio))*h;
- const modFreq=Math.min(f*ratio,ac.sampleRate*.23);
- const depth=timbre==='FM'?Math.min(modFreq*(.05+blue*2.2+Math.abs(o.skew)*1.5),f*.95,ac.sampleRate*.18):0;
- return [f,modFreq,depth,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
-}
-function selectContinuous(count){
- const assigned=new Set(continuousPool.map(v=>v.object));
- voiceTargets=objects.map(o=>({o,score:o.vx*o.vx+o.vy*o.vy+(assigned.has(o)?.65:0)})).sort((a,b)=>b.score-a.score).slice(0,count).map(x=>x.o);
+ return [f,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
 function updateAudio(t){
  if(!ac||!audioEnabled)return;
  if(t-lastAudioTick<40)return;lastAudioTick=t;
- const now=ac.currentTime,active=audioActive();
- smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
- smooth(continuousBus.gain,audioSettings.continuousOn?audioSettings.continuous/100:0,now,.04);
- smooth(encounterBus.gain,audioSettings.encountersOn?audioSettings.encounters/100:0,now,.04);
- if(!active)return;
- const count=audioSettings.continuousOn&&audioSettings.continuous>0?Math.min(audioSettings.continuousVoices,objects.length):0;
- // Fade surplus voices before disconnecting them.
- for(let i=count;i<continuousPool.length;i++){
-  const v=continuousPool[i];if(!v.retire){v.retire=now+.16;smooth(v.amp.gain,0,now,.025);}
- }
- for(let i=continuousPool.length-1;i>=count;i--)if(continuousPool[i].retire<=now){destroyVoice(continuousPool[i]);continuousPool.splice(i,1);}
- while(continuousPool.length<count)continuousPool.push(makeVoice(continuousBus));
- for(let i=0;i<count;i++)continuousPool[i].retire=0;
- if(t-lastSelection>350||voiceTargets.length!==count||voiceTargets.some(o=>!objects.includes(o))){selectContinuous(count);lastSelection=t;}
- const wanted=new Set(voiceTargets),used=new Set();
- for(let i=0;i<count;i++){
-  const v=continuousPool[i];
-  if(v.object&&!wanted.has(v.object)){smooth(v.amp.gain,0,now,.02);v.object=null;v.ready=now+.10;}
-  if(v.object)used.add(v.object);
- }
- for(let i=0;i<count;i++){
-  const v=continuousPool[i];
-  if(!v.object&&now>=v.ready){const o=voiceTargets.find(o=>!used.has(o));if(o){v.object=o;used.add(o);}}
-  const o=v.object;if(!o)continue;
-  const [f,m,depth,p,geo]=colourSound(o);
-  smooth(v.carrier.frequency,f,now,.06);smooth(v.mod.frequency,m,now,.06);smooth(v.index.gain,depth,now,.06);
-  const speed=Math.hypot(o.vx,o.vy);smooth(v.amp.gain,(.06+.16*clamp(speed/4,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,count)),now,.06);
-  if(v.pan)smooth(v.pan.pan,p,now,.05);
- }
- // Retire finished encounter voices if the limit has been lowered.
+ const now=ac.currentTime;
+ smooth(masterBus.gain,audioActive()?audioSettings.master/100:0,now,.035);
  for(let i=encounterPool.length-1;i>=audioSettings.encounterVoices;i--)if(encounterPool[i].until<=now){destroyVoice(encounterPool[i]);encounterPool.splice(i,1);}
 }
 // Match the exact transform used by draw(), then test convex quadrilaterals.
@@ -460,7 +392,7 @@ function observeEncounter(o,near){
 // Original designed modal spectrum: not a physical membrane solver.
 // Geometry sets spacing; RGB sets pitch, excitation spectrum and damping.
 function modalSpectrum(o){
- const [f,,,pan,geo]=colourSound(o,'Sine');
+ const [f,pan,geo]=colourSound(o);
  const green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
  const h=audioSettings.harmonicity/100;
  const ratios=[1,1.43,2.14,2.76,3.69,4.51,5.83,6.97,8.16,9.42,11.07,12.84];
@@ -485,7 +417,6 @@ function modalSpectrum(o){
 function scheduleModal(v,source,relative,limit,now,t){
  const {modes,pan,geo}=modalSpectrum(source);
  ensurePartials(v,modes.length);clearPartials(v,now);
- v.tone.gain.setValueAtTime(0,now);
  const level=(.10+.35*clamp(relative/5,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,limit/4));
  if(v.pan)v.pan.pan.setValueAtTime(pan,t);
  let tail=.03;
@@ -511,26 +442,10 @@ function playEncounter(sources,relative){
  // Reserve the entire event before scheduling: never play half a collision.
  const missing=Math.max(0,sources.length-available.length);
  if(encounterPool.length+missing>limit&&missing>0)return false;
- for(let i=0;i<missing;i++){const v=makeVoice(encounterBus);encounterPool.push(v);available.push(v);}
+ for(let i=0;i<missing;i++){const v=makeVoice(masterBus);encounterPool.push(v);available.push(v);}
  eventTokens--;
  const t=now+.008;
- for(let i=0;i<sources.length;i++){
-  const source=sources[i],v=available[i];
-  if(audioSettings.encounterTimbre==='Modal'){scheduleModal(v,source,relative,limit,now,t);continue;}
-  clearPartials(v,now);v.tone.gain.setValueAtTime(1,now);
-  const [f,m,depth,p,geo]=colourSound(source,audioSettings.encounterTimbre);
-  const level=(.06+.24*clamp(relative/5,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,limit/4));
-  const duration=clamp(audioSettings.decay*(.55+1.05*geo.size)*(.8+.3*geo.compactness),.025,5);
-  const end=t+duration;
-  v.carrier.frequency.cancelScheduledValues(t);v.carrier.frequency.setValueAtTime(f,t);
-  v.mod.frequency.cancelScheduledValues(t);v.mod.frequency.setValueAtTime(m,t);
-  v.index.gain.cancelScheduledValues(t);v.index.gain.setValueAtTime(depth,t);
-  if(v.pan)v.pan.pan.setValueAtTime(p,t);
-  const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);
-  g.linearRampToValueAtTime(level,t+.004);
-  g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);
-  v.until=end+.012;
- }
+ for(let i=0;i<sources.length;i++)scheduleModal(available[i],sources[i],relative,limit,now,t);
  return true;
 }
 document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(masterBus.gain,document.hidden?0:audioSettings.master/100,ac.currentTime,.025);}});
