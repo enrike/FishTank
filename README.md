@@ -30,7 +30,7 @@ Open **Sound** and click **Enable sound** to activate modal synthesis. Sound is 
 - **Geometry and colour:** size, edge lengths, compactness, skew and RGB determine the partial frequencies, amplitudes and damping. Relative impact speed determines excitation and horizontal position determines stereo pan.
 - **Resonant partials:** 2–12 independently damped sinusoidal modes per object (8 by default). This is an original designed spectrum, not a physical membrane simulation.
 - **Harmonicity / Decay:** interpolate between inharmonic and harmonic ratios and control overall resonance duration.
-- **Polyphony / Event rate / Density:** limit simultaneous object voices, events per second and event probability. A collision requires two free voices and is skipped if both are not available.
+- **Polyphony / Event rate / Density:** limit simultaneous object voices (2–256, default 96), events per second (1–500, default 100) and event probability. The rate limiter allows short bursts of up to approximately one tenth of the configured events per second. Idle oscillator banks are reclaimed after two seconds. High settings are experimental and may overload slower devices. A collision requires two free voices and is skipped if both are not available.
 - **Master:** overall level; compression and soft peak saturation protect the output. Mute silences the audio without stopping the graphics.
 
 Pausing the animation also fades out the sound. Collision testing uses the visible polygon geometry at each simulation step and does not change the visual motion.
