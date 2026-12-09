@@ -27,12 +27,13 @@ Press **C** (or **Escape**) to hide or show the controls. Click outside the cont
 Open **Sound** and click **Enable sound** to activate native Web Audio synthesis. Sound is off by default. No samples, audio files, or external dependencies are used.
 
 - **Continuous:** sustained voices selected by object velocity, with pitch determined by the red channel, stereo pan by horizontal position and amplitude by speed.
-- **Encounters:** short synthesized events triggered when an object changes its affinity-based neighbour or enters proximity to that neighbour. Relative speed affects event amplitude.
+- **Encounters:** plucks triggered by new collisions between actual transformed polygons (default), with optional neighbour and proximity modes. A sustained overlap does not retrigger; separation and renewed contact do. Collision pitch is based on the average colour of the pair, pan on their midpoint and amplitude on relative speed. Density, event rate and polyphony still limit triggering.
+- **Engine switches:** Continuous and Encounters can be switched on or off independently of their volume settings. Collision detection is skipped when Encounters is off.
 - **Timbre:** Sine or FM. In FM mode the green and blue colour channels influence modulation ratio and depth, with adjustable harmonicity.
 - **Polyphony:** up to 128 continuous and 64 encounter voices, with independent levels, event probability, event rate, frequency range, decay and proximity radius.
 - **Master:** overall level; compression and soft peak saturation protect the output. Mute silences the audio without stopping the graphics.
 
-Pausing the animation also fades out the sound. This branch is experimental; audio performance and musical results need testing on actual devices.
+Pausing the animation also fades out the sound. Collision testing uses the visible polygon geometry at each simulation step; it does not change the visual motion or introduce physical bouncing. This branch is experimental; audio performance and musical results need testing on actual devices.
 
 ## Mobile devices
 
