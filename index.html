@@ -95,9 +95,9 @@ body{display:block}
 #savePNG{color:var(--ink);font:10px/13px Verdana,Arial,sans-serif}
 @media not all and (max-width:700px){.actions{row-gap:2px}}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){#savePNG{font:13px Verdana,Arial,sans-serif}}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div class="hint" id="introHint">Change the parameters to initialize a situation...</div><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><label id="trailsLabel"><input type="checkbox" id="trails"> trails</label></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="start" aria-label="Start"><span class="mobile-label">Start</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG">PNG</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C to hide or show the Control Panel, or click the canvas to reveal it.
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div class="hint" id="introHint">Change the parameters to initialize a situation...</div><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><label id="trailsLabel"><input type="checkbox" id="trails"> trails</label></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="start" aria-label="Start"><span class="mobile-label">Start</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG">PNG</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
-On touchscreens, use Hide to hide the controls, tap the canvas to reveal them, and use Pause to pause or resume.
+On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
 
@@ -148,7 +148,10 @@ $('savePNG').onclick=()=>{
  else download(c.toDataURL('image/png'));
 };
 $('start').onclick=start;$('reset').onclick=()=>{s={...defaults};for(const [k] of [...specs,['gravity']]){let el=$(k);el.value=s[k];el.dispatchEvent(new Event('input'))}document.querySelectorAll('.dir img').forEach(im=>im.style.transform='');$('trails').checked=false;colors();newSituation();paused=false;$('mobilePause').textContent='Pause';$('paused').hidden=true;};$('helpBtn').onclick=()=>{$('help').hidden=false};$('back').onclick=()=>{$('help').hidden=true};
-c.addEventListener('pointerdown',()=>{if(panel.hidden)showPanel()});
+$('stage').addEventListener('pointerdown',e=>{
+ if(!$('help').hidden||$('controls').contains(e.target))return;
+ toggleControls();
+});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
