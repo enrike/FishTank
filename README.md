@@ -4,7 +4,7 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Download [index.html](index.html) and open it in a web browser. No installation, server, plugins, external libraries or internet connection are required.
+Download [index.html](index.html) and open it in a web browser. The animation starts automatically with the controls visible. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
@@ -15,7 +15,7 @@ Download [index.html](index.html) and open it in a web browser. No installation,
 - **Random Size / Num of objects:** control polygon size and population (up to 1,000 objects).
 - **Gravity:** adjust attraction between objects.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
-- **Start / Reset / Help:** launch the animation, restore defaults or view the original help.
+- **Reset / Help:** restore defaults or view the original help.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
 
