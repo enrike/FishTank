@@ -22,6 +22,18 @@ Press **C** (or **Escape**) to hide or show the controls. Click outside the cont
 
 - **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails but excluding interface controls.
 
+## Experimental sound engine (audio branch)
+
+Open **Sound** and click **Enable sound** to activate native Web Audio synthesis. Sound is off by default. No samples, audio files, or external dependencies are used.
+
+- **Continuous:** sustained voices selected by object velocity, with pitch determined by the red channel, stereo pan by horizontal position and amplitude by speed.
+- **Encounters:** short synthesized events triggered when an object changes its affinity-based neighbour or enters proximity to that neighbour. Relative speed affects event amplitude.
+- **Timbre:** Sine or FM. In FM mode the green and blue colour channels influence modulation ratio and depth, with adjustable harmonicity.
+- **Polyphony:** up to 128 continuous and 64 encounter voices, with independent levels, event probability, event rate, frequency range, decay and proximity radius.
+- **Master:** overall level; compression and soft peak saturation protect the output. Mute silences the audio without stopping the graphics.
+
+Pausing the animation also fades out the sound. This branch is experimental; audio performance and musical results need testing on actual devices.
+
 ## Mobile devices
 
 On small screens and supported touch devices, the controls automatically switch to a larger, two-column touch-friendly layout. Use **Hide** to dismiss the controls, tap outside the controls to hide or show them, and use **Pause** to pause or resume animation. The controls can scroll on short screens, including landscape orientation. The desktop layout remains unchanged.
