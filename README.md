@@ -17,10 +17,10 @@ Download [index.html](index.html) and open it in a web browser. No installation,
 - **Transparency / Trails:** adjust opacity and leave visual traces.
 - **Start / Reset / Help:** launch the animation, restore defaults or view the original help.
 
-During animation, click the canvas or press a key to reveal the controls. Press Enter to pause or resume and Escape to toggle the controls.
+Press **C** (or **Escape**) to hide or show the controls. Click the canvas to reveal hidden controls. Press **Enter** to pause or resume the animation.
 
 ## Reconstruction
 
-The original 640 × 480 stage scales to fit the browser window. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout.
+The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival.
 
 The motion engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. The application runs natively in the browser without Shockwave emulation.
