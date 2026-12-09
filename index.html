@@ -140,7 +140,7 @@ Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
-Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce plucks on polygon collisions by default; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
+Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce two independent plucks on polygon collisions, one per object, by default; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -274,7 +274,7 @@ audioRange('harmonicity','Harmonicity',0,100,1,'%');
 audioRange('decay','Decay',.03,3,.01,' s');
 audioRange('density','Density',0,100,1,'%');
 audioRange('continuousVoices','Continuous voices',1,128,1);
-audioRange('encounterVoices','Encounter voices',1,64,1);
+audioRange('encounterVoices','Encounter voices',2,64,1);
 audioRange('eventRate','Event rate',1,100,1,'/s');
 audioRange('distance','Proximity radius',8,160,1,' px');
 audioSelect('timbre','Timbre',['Sine','FM']);
@@ -325,16 +325,36 @@ $('audioEnable').onclick=async()=>{
  }catch(err){stopAudio();$('audioStatus').textContent=String(err.message||err);}
  finally{audioBusy=false;$('audioEnable').disabled=false;}
 };
-// RGB controls unquantized pitch, modulation ratio and modulation index.
+// Shape descriptors are computed from the actual local polygon geometry.
+// Translation and rotation do not change the intrinsic shape or its pitch.
+const shapeAudioCache=new WeakMap();
+function soundGeometry(o){
+ const old=shapeAudioCache.get(o);
+ if(old&&old.scale===o.scale&&old.skew===o.skew&&old.flip===o.flip)return old;
+ const points=vertices.map(([x,y])=>[o.scale*(o.flip*x+o.skew*y),o.scale*y]);
+ let area=0,perimeter=0;
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length];
+  area+=a[0]*b[1]-a[1]*b[0];perimeter+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ }
+ area=Math.abs(area)*.5;
+ const compactness=clamp(4*Math.PI*area/Math.max(1e-8,perimeter*perimeter),0,1);
+ const size=clamp((o.scale-.175)/(2-.175),0,1);
+ const result={scale:o.scale,skew:o.skew,flip:o.flip,area,perimeter,compactness,size};
+ shapeAudioCache.set(o,result);return result;
+}
+// Colour and geometry jointly determine the identity of each oscillator.
 function colourSound(o){
  const red=clamp(o.color[0]/255,0,1),green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
  const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
- const f=low*Math.pow(high/low,red);
- const rawRatio=.5+green*5.5,h=audioSettings.harmonicity/100;
+ const geo=soundGeometry(o);
+ const pitch=clamp(.65*red+.12*green+.08*blue+.12*(1-geo.size)+.03*(1-geo.compactness),0,1);
+ const f=low*Math.pow(high/low,pitch);
+ const rawRatio=.5+green*4.5+(1-geo.compactness)*2,h=audioSettings.harmonicity/100;
  const ratio=rawRatio*(1-h)+Math.max(1,Math.round(rawRatio))*h;
  const modFreq=Math.min(f*ratio,ac.sampleRate*.23);
- const depth=audioSettings.timbre==='FM'?Math.min(modFreq*(.05+blue*2.5),f*.95,ac.sampleRate*.18):0;
- return [f,modFreq,depth,clamp(o.x/Math.max(W,1)*2-1,-1,1)];
+ const depth=audioSettings.timbre==='FM'?Math.min(modFreq*(.05+blue*2.2+Math.abs(o.skew)*1.5),f*.95,ac.sampleRate*.18):0;
+ return [f,modFreq,depth,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
 function selectContinuous(count){
  const assigned=new Set(continuousPool.map(v=>v.object));
@@ -367,9 +387,9 @@ function updateAudio(t){
   const v=continuousPool[i];
   if(!v.object&&now>=v.ready){const o=voiceTargets.find(o=>!used.has(o));if(o){v.object=o;used.add(o);}}
   const o=v.object;if(!o)continue;
-  const [f,m,depth,p]=colourSound(o);
-  smooth(v.carrier.frequency,f,now,.06);smooth(v.mod.frequency,m,now,.06);smooth(v.index.gain,depth*(.6+.4*Math.abs(Math.sin(o.angle))),now,.06);
-  const speed=Math.hypot(o.vx,o.vy);smooth(v.amp.gain,(.06+.16*clamp(speed/4,0,1))/Math.sqrt(Math.max(1,count)),now,.06);
+  const [f,m,depth,p,geo]=colourSound(o);
+  smooth(v.carrier.frequency,f,now,.06);smooth(v.mod.frequency,m,now,.06);smooth(v.index.gain,depth,now,.06);
+  const speed=Math.hypot(o.vx,o.vy);smooth(v.amp.gain,(.06+.16*clamp(speed/4,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,count)),now,.06);
   if(v.pan)smooth(v.pan.pan,p,now,.05);
  }
  // Retire finished encounter voices if the limit has been lowered.
@@ -408,8 +428,7 @@ function scanCollisions(){
    current.add(key);
    if(previous&&!previous.has(key)){
     const o=a.o,p=b.o;
-    const source={x:(o.x+p.x)/2,color:o.color.map((v,k)=>(v+p.color[k])/2)};
-    playEncounter(source,Math.hypot(o.vx-p.vx,o.vy-p.vy));
+    playEncounter([o,p],Math.hypot(o.vx-p.vx,o.vy-p.vy));
    }
   }
  }
@@ -425,23 +444,37 @@ function observeEncounter(o,near){
  if(!((mode!=='Proximity'&&neighbour)||(mode!=='Neighbour'&&proximity)))return;
  const t=ac.currentTime;
  if(t<(o.audioCooldown||0))return;
- if(playEncounter(o,Math.hypot(o.vx-near.vx,o.vy-near.vy)))o.audioCooldown=t+.12;
+ if(playEncounter([o],Math.hypot(o.vx-near.vx,o.vy-near.vy)))o.audioCooldown=t+.12;
 }
-function playEncounter(source,relative){
+function playEncounter(sources,relative){
  if(Math.random()>=audioSettings.density/100)return false;
- const t=ac.currentTime;
- eventTokens=Math.min(2,eventTokens+Math.max(0,t-lastTokenTime)*audioSettings.eventRate);lastTokenTime=t;
+ const now=ac.currentTime;
+ eventTokens=Math.min(2,eventTokens+Math.max(0,now-lastTokenTime)*audioSettings.eventRate);lastTokenTime=now;
  if(eventTokens<1)return false;
- let v=encounterPool.slice(0,audioSettings.encounterVoices).find(v=>v.until<=t);
- if(!v&&encounterPool.length<audioSettings.encounterVoices){v=makeVoice(encounterBus);encounterPool.push(v);}
- if(!v)return false; // Preserve current resonance tails.
+ const limit=audioSettings.encounterVoices;
+ const available=encounterPool.slice(0,limit).filter(v=>v.until<=now);
+ // Reserve the entire event before scheduling: never play half a collision.
+ const missing=Math.max(0,sources.length-available.length);
+ if(encounterPool.length+missing>limit&&missing>0)return false;
+ for(let i=0;i<missing;i++){const v=makeVoice(encounterBus);encounterPool.push(v);available.push(v);}
  eventTokens--;
- const [f,m,depth,p]=colourSound(source);
- const level=(.06+.24*clamp(relative/5,0,1))/Math.sqrt(Math.max(1,audioSettings.encounterVoices/4));
- const end=t+audioSettings.decay;
- v.carrier.frequency.setValueAtTime(f,t);v.mod.frequency.setValueAtTime(m,t);v.index.gain.setValueAtTime(depth,t);
- if(v.pan)v.pan.pan.setValueAtTime(p,t);
- const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(level,t+.006);g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);v.until=end+.012;return true;
+ const t=now+.008;
+ for(let i=0;i<sources.length;i++){
+  const source=sources[i],v=available[i];
+  const [f,m,depth,p,geo]=colourSound(source);
+  const level=(.06+.24*clamp(relative/5,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,limit/4));
+  const duration=clamp(audioSettings.decay*(.55+1.05*geo.size)*(.8+.3*geo.compactness),.025,5);
+  const end=t+duration;
+  v.carrier.frequency.cancelScheduledValues(t);v.carrier.frequency.setValueAtTime(f,t);
+  v.mod.frequency.cancelScheduledValues(t);v.mod.frequency.setValueAtTime(m,t);
+  v.index.gain.cancelScheduledValues(t);v.index.gain.setValueAtTime(depth,t);
+  if(v.pan)v.pan.pan.setValueAtTime(p,t);
+  const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);
+  g.linearRampToValueAtTime(level,t+.004);
+  g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);
+  v.until=end+.012;
+ }
+ return true;
 }
 document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(masterBus.gain,document.hidden?0:audioSettings.master/100,ac.currentTime,.025);}});
 
