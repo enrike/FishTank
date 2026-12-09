@@ -19,6 +19,8 @@ Download [index.html](index.html) and open it in a web browser. No installation,
 
 Press **C** (or **Escape**) to hide or show the controls. Click the canvas to reveal hidden controls. Press **Enter** to pause or resume the animation.
 
+- **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails but excluding interface controls.
+
 ## Mobile devices
 
 On small screens and supported touch devices, the controls automatically switch to a larger, two-column touch-friendly layout. Use **Hide** to dismiss the controls, tap the canvas to reveal them, and use **Pause** to pause or resume animation. The controls can scroll on short screens, including landscape orientation. The desktop layout remains unchanged.
