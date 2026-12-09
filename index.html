@@ -99,11 +99,11 @@ body{display:block}
   #reset .mobile-label{display:none}
 }
 
-#drawingToggles{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}
+#drawingToggles{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap}
 #drawingToggles label{display:flex;align-items:center;gap:3px;cursor:pointer}
 #stroke{margin:0;width:12px;height:12px;accent-color:#99995f}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
-  #drawingToggles{justify-content:flex-start;gap:24px}
+  #drawingToggles{justify-content:flex-start;gap:12px}
   #drawingToggles label{min-height:36px;font-size:13px;gap:8px}
   #stroke{width:24px;height:24px}
 }
