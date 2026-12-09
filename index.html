@@ -107,11 +107,35 @@ body{display:block}
   #drawingToggles label{min-height:36px;font-size:13px;gap:8px}
   #stroke{width:24px;height:24px}
 }
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
+
+#soundBtn{width:41px;height:12px;background:#999966;color:#111;font:9px/12px Verdana,Arial,sans-serif}
+#audioPanel{position:absolute;z-index:3;top:48px;left:50%;transform:translateX(-50%);width:440px;max-height:calc(100% - 190px);overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.92);color:#111;padding:12px;border:1px solid #999966;font:11px/1.4 Verdana,Arial,sans-serif}
+#audioPanel[hidden]{display:none}
+#audioPanel header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#audioPanel header strong{font-size:13px;font-weight:normal}
+#audioPanel button{border:1px solid #777;background:#999966;padding:4px 8px;line-height:1.4;color:#111}
+#audioPanel button[aria-pressed=true]{background:#e2e2c7}
+#audioGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
+#audioGrid label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px;align-items:center}
+#audioGrid label input,#audioGrid label select{grid-column:1/-1;width:100%;min-width:0;margin:0;accent-color:#999966}
+#audioGrid input[type=range]{height:17px}
+#audioGrid output{font:10px/1.2 Arial,sans-serif;color:#555}
+#audioGrid select{font:11px Verdana,Arial,sans-serif;background:#fff;color:#111}
+#audioStatus{display:block;color:#444;margin-top:8px;font-size:10px}
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){
+ #soundBtn{width:auto;height:auto;min-height:44px;font:13px Verdana,Arial,sans-serif}
+ #audioPanel{top:12px;left:8px;right:8px;width:auto;transform:none;max-height:calc(100% - 24px);padding:12px;font-size:13px}
+ #audioPanel button{min-height:44px;font-size:13px}
+ #audioGrid input[type=range]{height:36px}
+ #audioGrid select{min-height:38px;font-size:13px}
+ #audioGrid output{font-size:11px}
+}
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="soundBtn" aria-controls="audioPanel" aria-expanded="false">Sound</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><button id="audioEnable" aria-pressed="false">Enable sound</button><button id="audioClose" aria-label="Close sound controls">Close</button></header><div id="audioGrid"></div><output id="audioStatus" aria-live="polite">Sound off</output></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
+Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters respond to neighbour changes or proximity.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -165,7 +189,7 @@ $('savePNG').onclick=()=>{
 };
 $('reset').onclick=()=>{s={...defaults};for(const [k] of [...specs,['gravity']]){let el=$(k);el.value=s[k];el.dispatchEvent(new Event('input'))}document.querySelectorAll('.dir img').forEach(im=>im.style.transform='');syncDrawingToggles();colors();newSituation();draw();paused=false;$('mobilePause').textContent='Pause';$('paused').hidden=true;};$('helpBtn').onclick=()=>{$('help').hidden=false};$('back').onclick=()=>{$('help').hidden=true};
 $('stage').addEventListener('pointerdown',e=>{
- if(!$('help').hidden||$('controls').contains(e.target))return;
+ if(!$('help').hidden||$('controls').contains(e.target)||$('audioPanel').contains(e.target))return;
  toggleControls();
 });
 document.addEventListener('keydown',e=>{
@@ -173,15 +197,15 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
  if(!$('help').hidden)return;
  if(e.key.toLowerCase()==='c'||e.key==='Escape'){e.preventDefault();toggleControls();return;}
- if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement)return;
+ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement||e.target instanceof HTMLSelectElement)return;
  if(e.key==='Enter'){e.preventDefault();togglePause();}
  else if(running&&panel.hidden)showPanel();
 });
 // Reimplemented motion: attraction to the nearest similarly colored object, orbiting
 // and individual rotation. The exact compiled Lingo equations were not recovered.
-function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100;for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx;o.y+=o.vy;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}}}
+function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100;for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}if(audioActive()&&audioSettings.encounters>0)observeEncounter(o,near);if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx;o.y+=o.vy;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}}}
 function draw(){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.background;ctx.fillRect(0,0,W,H);}ctx.globalAlpha=clamp(s.opacity/100,0,1);ctx.lineJoin='miter';for(const o of objects){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);ctx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);ctx.fillStyle=`rgb(${o.color.map(Math.round).join(',')})`;ctx.strokeStyle='#151515';ctx.lineWidth=1/Math.max(.15,o.scale);ctx.fill(shape);if(s.stroke)ctx.stroke(shape);ctx.restore()}ctx.globalAlpha=1;dirty=false;}
-function frame(t){let dt=last?Math.min(100,t-last):0;last=t;if(running&&!paused){acc+=dt;while(acc>=1000/30){step();acc-=1000/30;}draw()}else if(dirty)draw();requestAnimationFrame(frame)}
+function frame(t){let dt=last?Math.min(100,t-last):0;last=t;if(running&&!paused){acc+=dt;while(acc>=1000/30){step();acc-=1000/30;}draw()}else if(dirty)draw();updateAudio(t);requestAnimationFrame(frame)}
 function fit(){
  const oldW=W,oldH=H;
  W=Math.max(1,$('stage').clientWidth);H=Math.max(1,$('stage').clientHeight);
@@ -195,6 +219,160 @@ function fit(){
  for(const o of objects){o.x*=W/oldW;o.y*=H/oldH;}
  dirty=true;
 }
+
+/* Native synthesis. No samples or external dependencies. */
+const audioSettings={continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:.35,density:30,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',trigger:'Neighbour'};
+let ac=null,masterBus=null,continuousBus=null,encounterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,lastSelection=-Infinity,eventTokens=1,lastTokenTime=0,continuousPool=[],encounterPool=[],voiceTargets=[];
+const ag=$('audioGrid');
+function audioRange(key,label,min,max,step,suffix=''){
+ const l=document.createElement('label'), title=document.createElement('span'), out=document.createElement('output'), i=document.createElement('input');
+ title.textContent=label;i.type='range';i.min=min;i.max=max;i.step=step;i.value=audioSettings[key];i.setAttribute('aria-label',label);
+ const show=()=>{out.textContent=String(audioSettings[key])+suffix;};
+ i.oninput=()=>{audioSettings[key]=Number(i.value);show();lastSelection=-Infinity;};
+ l.append(title,out,i);ag.append(l);show();
+}
+function audioSelect(key,label,options){
+ const l=document.createElement('label'),title=document.createElement('span'),i=document.createElement('select');
+ title.textContent=label;i.setAttribute('aria-label',label);
+ for(const value of options){const option=document.createElement('option');option.value=value;option.textContent=value;i.append(option);}
+ i.value=audioSettings[key];i.onchange=()=>{audioSettings[key]=i.value;};
+ l.append(title,i);ag.append(l);
+}
+audioRange('continuous','Continuous',0,100,1,'%');
+audioRange('encounters','Encounters',0,100,1,'%');
+audioRange('low','Low frequency',30,1000,1,' Hz');
+audioRange('high','High frequency',100,8000,10,' Hz');
+audioRange('harmonicity','Harmonicity',0,100,1,'%');
+audioRange('decay','Decay',.03,3,.01,' s');
+audioRange('density','Density',0,100,1,'%');
+audioRange('continuousVoices','Continuous voices',1,128,1);
+audioRange('encounterVoices','Encounter voices',1,64,1);
+audioRange('eventRate','Event rate',1,100,1,'/s');
+audioRange('distance','Proximity radius',8,160,1,' px');
+audioSelect('timbre','Timbre',['Sine','FM']);
+audioSelect('trigger','Encounter trigger',['Neighbour','Proximity','Both']);
+audioRange('master','Master',0,100,1,'%');
+function showAudio(open){$('audioPanel').hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));}
+$('soundBtn').onclick=()=>showAudio($('audioPanel').hidden);
+$('audioClose').onclick=()=>showAudio(false);
+function audioActive(){return audioEnabled&&ac&&ac.state==='running'&&!paused&&!document.hidden;}
+function smooth(p,value,t,tc=.04){p.setTargetAtTime(value,t,tc);}
+function makeAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported');
+ ac=new AC();masterBus=ac.createGain();masterBus.gain.value=0;
+ continuousBus=ac.createGain();continuousBus.gain.value=0;encounterBus=ac.createGain();encounterBus.gain.value=0;
+ continuousBus.connect(masterBus);encounterBus.connect(masterBus);
+ const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=12;compressor.ratio.value=8;compressor.attack.value=.003;compressor.release.value=.15;
+ const limiter=ac.createWaveShaper();const curve=new Float32Array(4097);
+ for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
+ limiter.curve=curve;limiter.oversample='2x';
+ masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
+}
+function makeVoice(bus){
+ const carrier=ac.createOscillator(),mod=ac.createOscillator(),index=ac.createGain(),amp=ac.createGain(),pan=ac.createStereoPanner?ac.createStereoPanner():null;
+ carrier.type='sine';mod.type='sine';index.gain.value=0;amp.gain.value=0;
+ mod.connect(index);index.connect(carrier.frequency);carrier.connect(amp);
+ if(pan){amp.connect(pan);pan.connect(bus);}else amp.connect(bus);
+ carrier.start();mod.start();
+ return {carrier,mod,index,amp,pan,object:null,ready:0,until:0,retire:0};
+}
+function destroyVoice(v){try{v.carrier.stop();v.mod.stop();}catch{}for(const n of [v.carrier,v.mod,v.index,v.amp,v.pan])if(n)n.disconnect();}
+function stopAudio(){
+ audioEnabled=false;
+ if(ac){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
+ for(const v of encounterPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.until=t+.09;}
+ for(const v of continuousPool){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);v.object=null;v.ready=t+.09;}
+ const old=ac;setTimeout(()=>{if(!audioEnabled&&ac===old&&old.state==='running')old.suspend().catch(()=>{});},150);}
+ $('audioEnable').textContent='Enable sound';$('audioEnable').setAttribute('aria-pressed','false');$('audioStatus').textContent='Sound off';
+}
+$('audioEnable').onclick=async()=>{
+ if(audioBusy)return;
+ if(audioEnabled){stopAudio();return;}
+ audioBusy=true;$('audioEnable').disabled=true;
+ try{
+  if(!ac)makeAudio();await ac.resume();if(ac.state!=='running')throw Error('Audio context did not start');
+  audioEnabled=true;eventTokens=1;lastTokenTime=ac.currentTime;lastSelection=-Infinity;lastAudioTick=-Infinity;
+  for(const o of objects){o.audioNeighbour=undefined;o.audioClose=false;o.audioCooldown=0;}
+  $('audioEnable').textContent='Mute';$('audioEnable').setAttribute('aria-pressed','true');$('audioStatus').textContent='Sound on';
+ }catch(err){stopAudio();$('audioStatus').textContent=String(err.message||err);}
+ finally{audioBusy=false;$('audioEnable').disabled=false;}
+};
+// RGB controls unquantized pitch, modulation ratio and modulation index.
+function colourSound(o){
+ const red=clamp(o.color[0]/255,0,1),green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
+ const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
+ const f=low*Math.pow(high/low,red);
+ const rawRatio=.5+green*5.5,h=audioSettings.harmonicity/100;
+ const ratio=rawRatio*(1-h)+Math.max(1,Math.round(rawRatio))*h;
+ const modFreq=Math.min(f*ratio,ac.sampleRate*.23);
+ const depth=audioSettings.timbre==='FM'?Math.min(modFreq*(.05+blue*2.5),f*.95,ac.sampleRate*.18):0;
+ return [f,modFreq,depth,clamp(o.x/Math.max(W,1)*2-1,-1,1)];
+}
+function selectContinuous(count){
+ const assigned=new Set(continuousPool.map(v=>v.object));
+ voiceTargets=objects.map(o=>({o,score:o.vx*o.vx+o.vy*o.vy+(assigned.has(o)?.65:0)})).sort((a,b)=>b.score-a.score).slice(0,count).map(x=>x.o);
+}
+function updateAudio(t){
+ if(!ac||!audioEnabled)return;
+ if(t-lastAudioTick<40)return;lastAudioTick=t;
+ const now=ac.currentTime,active=audioActive();
+ smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
+ smooth(continuousBus.gain,audioSettings.continuous/100,now,.04);
+ smooth(encounterBus.gain,audioSettings.encounters/100,now,.04);
+ if(!active)return;
+ const count=audioSettings.continuous>0?Math.min(audioSettings.continuousVoices,objects.length):0;
+ // Fade surplus voices before disconnecting them.
+ for(let i=count;i<continuousPool.length;i++){
+  const v=continuousPool[i];if(!v.retire){v.retire=now+.16;smooth(v.amp.gain,0,now,.025);}
+ }
+ for(let i=continuousPool.length-1;i>=count;i--)if(continuousPool[i].retire<=now){destroyVoice(continuousPool[i]);continuousPool.splice(i,1);}
+ while(continuousPool.length<count)continuousPool.push(makeVoice(continuousBus));
+ for(let i=0;i<count;i++)continuousPool[i].retire=0;
+ if(t-lastSelection>350||voiceTargets.length!==count||voiceTargets.some(o=>!objects.includes(o))){selectContinuous(count);lastSelection=t;}
+ const wanted=new Set(voiceTargets),used=new Set();
+ for(let i=0;i<count;i++){
+  const v=continuousPool[i];
+  if(v.object&&!wanted.has(v.object)){smooth(v.amp.gain,0,now,.02);v.object=null;v.ready=now+.10;}
+  if(v.object)used.add(v.object);
+ }
+ for(let i=0;i<count;i++){
+  const v=continuousPool[i];
+  if(!v.object&&now>=v.ready){const o=voiceTargets.find(o=>!used.has(o));if(o){v.object=o;used.add(o);}}
+  const o=v.object;if(!o)continue;
+  const [f,m,depth,p]=colourSound(o);
+  smooth(v.carrier.frequency,f,now,.06);smooth(v.mod.frequency,m,now,.06);smooth(v.index.gain,depth*(.6+.4*Math.abs(Math.sin(o.angle))),now,.06);
+  const speed=Math.hypot(o.vx,o.vy);smooth(v.amp.gain,(.06+.16*clamp(speed/4,0,1))/Math.sqrt(Math.max(1,count)),now,.06);
+  if(v.pan)smooth(v.pan.pan,p,now,.05);
+ }
+ // Retire finished encounter voices if the limit has been lowered.
+ for(let i=encounterPool.length-1;i>=audioSettings.encounterVoices;i--)if(encounterPool[i].until<=now){destroyVoice(encounterPool[i]);encounterPool.splice(i,1);}
+}
+function observeEncounter(o,near){
+ const old=o.audioNeighbour,wasClose=!!o.audioClose;
+ const d=near?Math.hypot(near.x-o.x,near.y-o.y):Infinity;
+ const close=d<(wasClose?audioSettings.distance*1.25:audioSettings.distance);
+ o.audioNeighbour=near;o.audioClose=close;
+ if(!near||old===undefined)return;
+ const neighbour=old!==near,proximity=close&&!wasClose,mode=audioSettings.trigger;
+ if(!((mode!=='Proximity'&&neighbour)||(mode!=='Neighbour'&&proximity)))return;
+ const t=ac.currentTime;
+ if(t<(o.audioCooldown||0)||Math.random()>=audioSettings.density/100)return;
+ eventTokens=Math.min(2,eventTokens+Math.max(0,t-lastTokenTime)*audioSettings.eventRate);lastTokenTime=t;
+ if(eventTokens<1)return;
+ let v=encounterPool.slice(0,audioSettings.encounterVoices).find(v=>v.until<=t);
+ if(!v&&encounterPool.length<audioSettings.encounterVoices){v=makeVoice(encounterBus);encounterPool.push(v);}
+ if(!v)return; // No voice stealing: preserve the current resonance tails.
+ eventTokens--;o.audioCooldown=t+.12;
+ const [f,m,depth,p]=colourSound(o);
+ const relative=Math.hypot(o.vx-near.vx,o.vy-near.vy);
+ const level=(.06+.24*clamp(relative/5,0,1))/Math.sqrt(Math.max(1,audioSettings.encounterVoices/4));
+ const end=t+audioSettings.decay;
+ v.carrier.frequency.setValueAtTime(f,t);v.mod.frequency.setValueAtTime(m,t);v.index.gain.setValueAtTime(depth,t);
+ if(v.pan)v.pan.pan.setValueAtTime(p,t);
+ const g=v.amp.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(level,t+.006);g.exponentialRampToValueAtTime(.00005,end);g.linearRampToValueAtTime(0,end+.01);v.until=end+.012;
+}
+document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(masterBus.gain,document.hidden?0:audioSettings.master/100,ac.currentTime,.025);}});
+
 window.addEventListener('resize',fit);fit();s.dominant='#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0');colors();syncDrawingToggles();newSituation();draw();
 window.addEventListener('pageshow',syncDrawingToggles);
 requestAnimationFrame(frame);
