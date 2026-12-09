@@ -12,9 +12,9 @@ Download [index.html](index.html) and open it in a web browser. No installation,
 - **Background Color:** independently choose the canvas background.
 - **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
 - **Change Rate:** adjust the rate of colour changes.
-- **Random Size / Num of objects:** control polygon size and population.
+- **Random Size / Num of objects:** control polygon size and population (up to 1,000 objects).
 - **Gravity:** adjust attraction between objects.
-- **Transparency / Trails:** adjust opacity and leave visual traces.
+- **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
 - **Start / Reset / Help:** launch the animation, restore defaults or view the original help.
 
 Press **C** (or **Escape**) to hide or show the controls. Click the canvas to reveal hidden controls. Press **Enter** to pause or resume the animation.
