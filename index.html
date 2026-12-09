@@ -220,7 +220,7 @@ function fit(){
 }
 
 /* Native synthesis. No samples or external dependencies. */
-const audioSettings={low:55,high:1800,harmonicity:25,decay:1.2,modes:8,density:100,encounterVoices:16,eventRate:20,distance:45,master:33,trigger:'Collision'};
+const audioSettings={low:55,high:1800,harmonicity:25,decay:1.2,modes:8,density:100,encounterVoices:96,eventRate:100,distance:45,master:33,trigger:'Collision'};
 let ac=null,masterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAWklEQVR4nOVSMQoAIQxL5N56vkk/mxsK4uBgUchwmdoSGkhCSTChuIQBPCk2yTGHYSQljbvRxRwIoLV3h1prn5mxLo+b35x5/1U70fNId14PtRNduwtz15z4AO+BIqtUYmLZAAAAAElFTkSuQmCC","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAaElEQVR4nOWTUQrAIAxD07Gz2jPVy3YfhVFUqtscDvb+GkJioZKq4i5EBMAn1ErA/qS46KiVTsKI27YxzD+ifBoCIJICB3P2hnMs9KYSx26XXzuPv3b3/5hIYs5+nNXdv7WXWHxrKzkAR3Ixp+Grn5gAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
@@ -255,8 +255,8 @@ audioRange('high','High frequency',100,8000,10,' Hz');
 audioRange('harmonicity','Harmonicity',0,100,1,'%');
 audioRange('decay','Decay',.03,5,.01,' s');
 audioRange('density','Density',0,100,1,'%');
-audioRange('encounterVoices','Polyphony',2,64,1);
-audioRange('eventRate','Event rate',1,100,1,'/s');
+audioRange('encounterVoices','Polyphony',2,256,2);
+audioRange('eventRate','Event rate',1,500,1,'/s');
 audioRange('distance','Proximity radius',8,160,1,' px');
 audioRange('modes','Resonant partials',2,12,1);
 audioSelect('trigger','Encounter trigger',['Collision','Neighbour','Proximity','Both']);
@@ -304,7 +304,7 @@ $('audioEnable').onclick=async()=>{
  audioBusy=true;$('audioEnable').disabled=true;
  try{
   if(!ac)makeAudio();await ac.resume();if(ac.state!=='running')throw Error('Audio context did not start');
-  audioEnabled=true;eventTokens=1;lastTokenTime=ac.currentTime;lastAudioTick=-Infinity;
+  audioEnabled=true;eventTokens=burstCapacity();lastTokenTime=ac.currentTime;lastAudioTick=-Infinity;
   resetContacts();
   updateAudioButton();$('audioStatus').textContent='Sound on';
  }catch(err){stopAudio();$('audioStatus').textContent=String(err.message||err);}
@@ -342,7 +342,8 @@ function updateAudio(t){
  if(t-lastAudioTick<40)return;lastAudioTick=t;
  const now=ac.currentTime;
  smooth(masterBus.gain,audioActive()?audioSettings.master/100:0,now,.035);
- for(let i=encounterPool.length-1;i>=audioSettings.encounterVoices;i--)if(encounterPool[i].until<=now){destroyVoice(encounterPool[i]);encounterPool.splice(i,1);}
+ // Release idle oscillator banks after two seconds, even below the polyphony cap.
+ for(let i=encounterPool.length-1;i>=0;i--){const v=encounterPool[i];if(v.until<=now&&(i>=audioSettings.encounterVoices||now-v.until>2)){destroyVoice(v);encounterPool.splice(i,1);}}
 }
 // Match the exact transform used by draw(), then test convex quadrilaterals.
 function collisionShape(o){
@@ -438,10 +439,11 @@ function scheduleModal(v,source,relative,limit,now,t){
  const g=v.amp.gain;g.cancelScheduledValues(now);g.setValueAtTime(0,now);g.setValueAtTime(1,t);g.setValueAtTime(0,t+tail+.01);
  v.until=t+tail+.012;
 }
+function burstCapacity(){return Math.max(2,Math.ceil(audioSettings.eventRate/10));}
 function playEncounter(sources,relative){
  if(Math.random()>=audioSettings.density/100)return false;
  const now=ac.currentTime;
- eventTokens=Math.min(2,eventTokens+Math.max(0,now-lastTokenTime)*audioSettings.eventRate);lastTokenTime=now;
+ eventTokens=Math.min(burstCapacity(),eventTokens+Math.max(0,now-lastTokenTime)*audioSettings.eventRate);lastTokenTime=now;
  if(eventTokens<1)return false;
  const limit=audioSettings.encounterVoices;
  const available=encounterPool.slice(0,limit).filter(v=>v.until<=now);
