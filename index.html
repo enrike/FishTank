@@ -140,7 +140,7 @@ Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
-Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce two independent plucks on polygon collisions, one per object, by default; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
+Open Sound to enable optional real-time synthesis. Continuous voices follow object colours and movement; Encounters produce two independent resonant sounds on polygon collisions, one per object, by default. Modal synthesis uses inharmonic partials shaped by each polygon's geometry and colour; neighbour and proximity modes are also available. Each engine has its own ON/OFF switch.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -226,7 +226,7 @@ function fit(){
 }
 
 /* Native synthesis. No samples or external dependencies. */
-const audioSettings={continuousOn:true,encountersOn:true,continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:.35,density:100,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',trigger:'Collision'};
+const audioSettings={continuousOn:true,encountersOn:true,continuous:35,encounters:60,low:55,high:1800,harmonicity:25,decay:1.2,modes:8,density:100,continuousVoices:24,encounterVoices:16,eventRate:20,distance:45,master:55,timbre:'Sine',encounterTimbre:'Modal',trigger:'Collision'};
 let ac=null,masterBus=null,continuousBus=null,encounterBus=null,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,lastSelection=-Infinity,eventTokens=1,lastTokenTime=0,continuousPool=[],encounterPool=[],voiceTargets=[];
 const ag=$('audioGrid');
 let collisionContacts=null;
@@ -271,13 +271,15 @@ audioRange('encounters','Encounters',0,100,1,'%');
 audioRange('low','Low frequency',30,1000,1,' Hz');
 audioRange('high','High frequency',100,8000,10,' Hz');
 audioRange('harmonicity','Harmonicity',0,100,1,'%');
-audioRange('decay','Decay',.03,3,.01,' s');
+audioRange('decay','Decay',.03,5,.01,' s');
 audioRange('density','Density',0,100,1,'%');
 audioRange('continuousVoices','Continuous voices',1,128,1);
 audioRange('encounterVoices','Encounter voices',2,64,1);
 audioRange('eventRate','Event rate',1,100,1,'/s');
 audioRange('distance','Proximity radius',8,160,1,' px');
-audioSelect('timbre','Timbre',['Sine','FM']);
+audioSelect('timbre','Continuous timbre',['Sine','FM']);
+audioSelect('encounterTimbre','Encounter timbre',['Modal','Sine','FM']);
+audioRange('modes','Resonant partials',2,12,1);
 audioSelect('trigger','Encounter trigger',['Collision','Neighbour','Proximity','Both']);
 audioRange('master','Master',0,100,1,'%');
 function showAudio(open){$('audioPanel').hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));}
@@ -297,14 +299,23 @@ function makeAudio(){
  masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
 }
 function makeVoice(bus){
- const carrier=ac.createOscillator(),mod=ac.createOscillator(),index=ac.createGain(),amp=ac.createGain(),pan=ac.createStereoPanner?ac.createStereoPanner():null;
+ const carrier=ac.createOscillator(),mod=ac.createOscillator(),index=ac.createGain(),amp=ac.createGain(),tone=ac.createGain(),pan=ac.createStereoPanner?ac.createStereoPanner():null;
  carrier.type='sine';mod.type='sine';index.gain.value=0;amp.gain.value=0;
- mod.connect(index);index.connect(carrier.frequency);carrier.connect(amp);
+ mod.connect(index);index.connect(carrier.frequency);carrier.connect(tone);tone.connect(amp);
  if(pan){amp.connect(pan);pan.connect(bus);}else amp.connect(bus);
  carrier.start();mod.start();
- return {carrier,mod,index,amp,pan,object:null,ready:0,until:0,retire:0};
+ return {carrier,mod,index,amp,tone,pan,partials:[],object:null,ready:0,until:0,retire:0};
 }
-function destroyVoice(v){try{v.carrier.stop();v.mod.stop();}catch{}for(const n of [v.carrier,v.mod,v.index,v.amp,v.pan])if(n)n.disconnect();}
+function destroyVoice(v){try{v.carrier.stop();v.mod.stop();}catch{}for(const p of v.partials){try{p.osc.stop();}catch{}p.osc.disconnect();p.gain.disconnect();}for(const n of [v.carrier,v.mod,v.index,v.amp,v.tone,v.pan])if(n)n.disconnect();}
+function ensurePartials(v,count){
+ while(v.partials.length<count){
+  const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';gain.gain.value=0;
+  osc.connect(gain);gain.connect(v.amp);osc.start();v.partials.push({osc,gain});
+ }
+}
+function clearPartials(v,now){
+ for(const p of v.partials){p.gain.gain.cancelScheduledValues(now);p.gain.gain.setValueAtTime(0,now);}
+}
 function stopAudio(){
  audioEnabled=false;resetContacts();
  if(ac){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
@@ -332,19 +343,19 @@ function soundGeometry(o){
  const old=shapeAudioCache.get(o);
  if(old&&old.scale===o.scale&&old.skew===o.skew&&old.flip===o.flip)return old;
  const points=vertices.map(([x,y])=>[o.scale*(o.flip*x+o.skew*y),o.scale*y]);
- let area=0,perimeter=0;
+ let area=0,perimeter=0;const edges=[];
  for(let i=0;i<points.length;i++){
   const a=points[i],b=points[(i+1)%points.length];
-  area+=a[0]*b[1]-a[1]*b[0];perimeter+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  area+=a[0]*b[1]-a[1]*b[0];const length=Math.hypot(b[0]-a[0],b[1]-a[1]);edges.push(length);perimeter+=length;
  }
  area=Math.abs(area)*.5;
  const compactness=clamp(4*Math.PI*area/Math.max(1e-8,perimeter*perimeter),0,1);
  const size=clamp((o.scale-.175)/(2-.175),0,1);
- const result={scale:o.scale,skew:o.skew,flip:o.flip,area,perimeter,compactness,size};
+ const result={scale:o.scale,skew:o.skew,flip:o.flip,area,perimeter,compactness,size,edges:edges.map(e=>e/perimeter)};
  shapeAudioCache.set(o,result);return result;
 }
 // Colour and geometry jointly determine the identity of each oscillator.
-function colourSound(o){
+function colourSound(o,timbre=audioSettings.timbre){
  const red=clamp(o.color[0]/255,0,1),green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
  const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
  const geo=soundGeometry(o);
@@ -353,7 +364,7 @@ function colourSound(o){
  const rawRatio=.5+green*4.5+(1-geo.compactness)*2,h=audioSettings.harmonicity/100;
  const ratio=rawRatio*(1-h)+Math.max(1,Math.round(rawRatio))*h;
  const modFreq=Math.min(f*ratio,ac.sampleRate*.23);
- const depth=audioSettings.timbre==='FM'?Math.min(modFreq*(.05+blue*2.2+Math.abs(o.skew)*1.5),f*.95,ac.sampleRate*.18):0;
+ const depth=timbre==='FM'?Math.min(modFreq*(.05+blue*2.2+Math.abs(o.skew)*1.5),f*.95,ac.sampleRate*.18):0;
  return [f,modFreq,depth,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
 function selectContinuous(count){
@@ -446,6 +457,50 @@ function observeEncounter(o,near){
  if(t<(o.audioCooldown||0))return;
  if(playEncounter([o],Math.hypot(o.vx-near.vx,o.vy-near.vy)))o.audioCooldown=t+.12;
 }
+// Original designed modal spectrum: not a physical membrane solver.
+// Geometry sets spacing; RGB sets pitch, excitation spectrum and damping.
+function modalSpectrum(o){
+ const [f,,,pan,geo]=colourSound(o,'Sine');
+ const green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
+ const h=audioSettings.harmonicity/100;
+ const ratios=[1,1.43,2.14,2.76,3.69,4.51,5.83,6.97,8.16,9.42,11.07,12.84];
+ const modes=[];
+ const damping=.55+1.15*blue;
+ const duration=clamp(audioSettings.decay*(.6+.95*geo.size)*damping,.03,8);
+ for(let i=0;i<audioSettings.modes;i++){
+  const edge=geo.edges[i%geo.edges.length];
+  const deformation=(edge-.25)*1.8+o.skew*o.flip*.24;
+  const irregular=i===0?1:ratios[i]*(1+deformation*(.65+.35*Math.sin(i*2.39))+(1-geo.compactness)*.12*i/11);
+  const ratio=i===0?1:irregular*(1-h)+(i+1)*h;
+  const frequency=f*ratio;
+  if(frequency>=ac.sampleRate*.44)continue;
+  const weight=Math.pow(1+i,-(1.65-1.05*green))*(i===0?1:clamp(.65+edge*1.6,.45,1.3));
+  const decay=clamp(duration/Math.pow(Math.max(1,ratio),.42+.75*(1-blue)),.025,8);
+  modes.push({frequency,weight,decay});
+ }
+ const norm=modes.reduce((sum,m)=>sum+m.weight,0)||1;
+ for(const m of modes)m.weight/=norm;
+ return {modes,pan,geo};
+}
+function scheduleModal(v,source,relative,limit,now,t){
+ const {modes,pan,geo}=modalSpectrum(source);
+ ensurePartials(v,modes.length);clearPartials(v,now);
+ v.tone.gain.setValueAtTime(0,now);
+ const level=(.10+.35*clamp(relative/5,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,limit/4));
+ if(v.pan)v.pan.pan.setValueAtTime(pan,t);
+ let tail=.03;
+ for(let i=0;i<modes.length;i++){
+  const mode=modes[i],p=v.partials[i],g=p.gain.gain;
+  const attack=.002+.002*(1-geo.size);
+  const end=t+mode.decay;
+  p.osc.frequency.cancelScheduledValues(now);p.osc.frequency.setValueAtTime(mode.frequency,t);
+  g.setValueAtTime(0,t);g.linearRampToValueAtTime(Math.max(.00002,level*mode.weight),t+attack);
+  g.exponentialRampToValueAtTime(.00001,end);g.linearRampToValueAtTime(0,end+.008);
+  tail=Math.max(tail,mode.decay);
+ }
+ const g=v.amp.gain;g.cancelScheduledValues(now);g.setValueAtTime(0,now);g.setValueAtTime(1,t);g.setValueAtTime(0,t+tail+.01);
+ v.until=t+tail+.012;
+}
 function playEncounter(sources,relative){
  if(Math.random()>=audioSettings.density/100)return false;
  const now=ac.currentTime;
@@ -461,7 +516,9 @@ function playEncounter(sources,relative){
  const t=now+.008;
  for(let i=0;i<sources.length;i++){
   const source=sources[i],v=available[i];
-  const [f,m,depth,p,geo]=colourSound(source);
+  if(audioSettings.encounterTimbre==='Modal'){scheduleModal(v,source,relative,limit,now,t);continue;}
+  clearPartials(v,now);v.tone.gain.setValueAtTime(1,now);
+  const [f,m,depth,p,geo]=colourSound(source,audioSettings.encounterTimbre);
   const level=(.06+.24*clamp(relative/5,0,1))*(.65+.35*geo.size)/Math.sqrt(Math.max(1,limit/4));
   const duration=clamp(audioSettings.decay*(.55+1.05*geo.size)*(.8+.3*geo.compactness),.025,5);
   const end=t+duration;
