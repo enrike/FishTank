@@ -4,7 +4,7 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. Reopen Help at any time using the Help button. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. Reopen the introduction at any time using the Help button. The screen contains the original artwork, a short historical note and a Start or Back button. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
