@@ -17,7 +17,7 @@ Download [index.html](index.html) and open it in a web browser. The animation st
 - **Movement Speed:** adjust translation speed from 0% (no translation) to 200% (twice the original speed), independently of rotation and colour changes.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
-- **Pulses:** optionally show a pair of expanding, fading rings at each new polygon collision, independently of audio. The rings do not accumulate as trails.
+- **Pulses:** optionally show a pair of expanding, fading polygon outlines matching each object's shape at impact at each new polygon collision, independently of audio. The rings do not accumulate as trails.
 - **Reset / Help:** restore defaults or view the original help.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
