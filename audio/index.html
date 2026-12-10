@@ -565,12 +565,13 @@ function scanCollisions(){
 // Geometry sets spacing; RGB sets pitch, excitation spectrum and damping.
 // The pulse and the longest acoustic mode share the same decay time.
 function movementRate(){return Math.max(.1,s.movement/100);}
-const MAX_RESONANCE_SECONDS=20;
+const MAX_RESONANCE_SECONDS=5;
 function resonanceDuration(o,geo=soundGeometry(o)){
  const blue=clamp(o.color[2]/255,0,1);
  const base=clamp(audioSettings.decay*(.6+.95*geo.size)*(.55+1.15*blue),.03,8);
- // Slower translation extends the modal tail, without changing its pitch.
- return clamp(base/movementRate(),.03,MAX_RESONANCE_SECONDS);
+ // Rescale the previous 0–20 s resonance range into 0–5 s.
+ // Preserve the size, colour and movement relationships without changing pitch.
+ return clamp(base/movementRate()*.25,.03,MAX_RESONANCE_SECONDS);
 }
 function modalSpectrum(o){
  const [f,pan,geo]=colourSound(o);
