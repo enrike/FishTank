@@ -267,6 +267,11 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #helpArt,#helpArtPortrait{max-height:32vh}
  #help #start{margin:0}
 }
+/* Idle fade is opacity only: no bitmap scaling or layout changes. */
+#panel{opacity:1;transition:opacity .55s ease,visibility 0s}
+#panel.ui-idle{opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s}
+#panel.ui-idle *{pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){#panel,#panel.ui-idle{transition:none}}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="recordAudio" aria-label="Record audio" title="Record stereo WAV" aria-pressed="false"></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="introDefinitions" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><image id="helpOriginal" x="0" y="0" width="425" height="112"/><g id="introTile0">
 <rect width="81" height="74" fill="#f3f3f1"/>
 <g stroke="#21182a" stroke-width="1.15" stroke-linejoin="miter">
@@ -402,8 +407,51 @@ function scaleFor(o){return (7+(s.size-7)*o.rsize)/40}
 function makeObject(){let o={x:rand(0,W),y:rand(0,H),vx:rand(-1.1,1.1),vy:rand(-1.1,1.1),angle:rand(0,TAU),phase:rand(0,TAU),rsize:Math.random(),spin:rand(.35,1.5),orbit:rand(.35,1.2),color:randomColor(),target:randomColor(),next:rand(15,100),flip:Math.random()>.5?-1:1,skew:rand(-.35,.35)};o.scale=scaleFor(o);return o}
 function syncCount(){while(objects.length<s.num)objects.push(makeObject());if(objects.length>s.num){const removed=new Set(objects.slice(s.num));for(let i=rings.length-1;i>=0;i--)if(removed.has(rings[i].object))rings.splice(i,1);}objects.length=s.num}
 function newSituation(){objects=[];syncCount();resetContacts();rings.length=0;drawPulses();dirty=true;acc=0}
-function showPanel(){panel.hidden=false;c.style.cursor='default';}
-function toggleControls(){if(panel.hidden)showPanel();else{panel.hidden=true;c.style.cursor='none';}}
+// One idle timer, independent of animation and audio processing.
+const UI_IDLE_MS=5000;
+let uiIdleTimer=null,lastUIActivity=0;
+const uiHeldPointers=new Set();
+function cancelUIIdle(){
+ if(uiIdleTimer!==null){clearTimeout(uiIdleTimer);uiIdleTimer=null;}
+}
+function checkUIIdle(){
+ uiIdleTimer=null;
+ if(!running||panel.hidden||uiHeldPointers.size)return;
+ const remaining=UI_IDLE_MS-(performance.now()-lastUIActivity);
+ if(remaining>0){uiIdleTimer=setTimeout(checkUIIdle,remaining);return;}
+ panel.classList.add('ui-idle');panel.inert=true;
+}
+function noteUIActivity(){
+ if(!running||panel.hidden)return;
+ lastUIActivity=performance.now();
+ if(panel.classList.contains('ui-idle')){
+  panel.classList.remove('ui-idle');panel.inert=false;
+ }
+ if(uiIdleTimer===null&&!uiHeldPointers.size)uiIdleTimer=setTimeout(checkUIIdle,UI_IDLE_MS);
+}
+function showPanel(){
+ panel.hidden=false;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='default';noteUIActivity();
+}
+function toggleControls(){
+ if(panel.hidden||panel.classList.contains('ui-idle'))showPanel();
+ else{cancelUIIdle();uiHeldPointers.clear();panel.hidden=true;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='none';}
+}
+const stageUI=$('stage');
+stageUI.addEventListener('pointermove',noteUIActivity,{passive:true});
+stageUI.addEventListener('wheel',noteUIActivity,{passive:true});
+panel.addEventListener('input',noteUIActivity);
+panel.addEventListener('change',noteUIActivity);
+panel.addEventListener('focusin',noteUIActivity);
+panel.addEventListener('pointerdown',e=>{
+ if(panel.hidden||panel.classList.contains('ui-idle'))return;
+ uiHeldPointers.add(e.pointerId);cancelUIIdle();noteUIActivity();
+});
+function endUIHold(e){
+ if(uiHeldPointers.delete(e.pointerId))noteUIActivity();
+}
+window.addEventListener('pointerup',endUIHold,true);
+window.addEventListener('pointercancel',endUIHold,true);
+window.addEventListener('blur',()=>{if(uiHeldPointers.size){uiHeldPointers.clear();noteUIActivity();}});
 function togglePause(){paused=!paused;$('paused').hidden=!paused;$('mobilePause').textContent=paused?'Resume':'Pause';}
 $('mobileHide').onclick=toggleControls;$('mobilePause').onclick=togglePause;
 $('savePNG').onclick=()=>{
@@ -415,7 +463,9 @@ $('savePNG').onclick=()=>{
 };
 
 $('stage').addEventListener('pointerdown',e=>{
- if(!running||!$('help').hidden||$('controls').contains(e.target)||$('audioPanel').contains(e.target))return;
+ if(!running||!$('help').hidden)return;
+ if(panel.classList.contains('ui-idle')){showPanel();return;}
+ if($('controls').contains(e.target)||$('audioPanel').contains(e.target)){noteUIActivity();return;}
  toggleControls();
 });
 let soundKeyCount=0,lastSoundKey=-Infinity;
@@ -430,6 +480,9 @@ document.addEventListener('keydown',e=>{
  if(!running||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
  if(!$('help').hidden){soundKeyCount=0;return;}
+ const wasIdle=panel.classList.contains('ui-idle');
+ if(wasIdle&&(e.key.toLowerCase()==='c'||e.key==='Escape')){e.preventDefault();showPanel();return;}
+ noteUIActivity();
  if(!e.target.isContentEditable&&!(e.target instanceof HTMLInputElement&& !['range','checkbox','color','button'].includes(e.target.type))&&soundShortcut(e.key,performance.now())){e.preventDefault();return;}
  if(e.key.toLowerCase()==='f'&&!e.target.isContentEditable){e.preventDefault();void toggleFullscreen();return;}
  if(e.key.toLowerCase()==='c'||e.key==='Escape'){e.preventDefault();toggleControls();return;}
