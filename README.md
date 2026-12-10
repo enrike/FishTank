@@ -14,6 +14,7 @@ Download [index.html](index.html) and open it in a web browser. The animation st
 - **Change Rate:** adjust the rate of colour changes.
 - **Random Size / Num of objects:** control polygon size and population (up to 1,000 objects).
 - **Gravity:** adjust attraction between objects.
+- **Movement Speed:** adjust translation speed from 0% (no translation) to 200% (twice the original speed), independently of rotation and colour changes.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
 - **Reset / Help:** restore defaults or view the original help.
