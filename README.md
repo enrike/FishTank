@@ -4,7 +4,7 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The animation starts automatically with the controls visible. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The welcome screen displays the original Fish Tank logo. Press **Start** to begin the animation with the main controls visible and sound enabled. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
@@ -27,7 +27,7 @@ Press **C** (or **Escape**) to hide or show the controls. Click outside the cont
 
 ## Sound engine
 
-The advanced **Sound** panel is hidden by default. Press **S** four times consecutively (within 1.5 seconds between presses) to show or hide it. Sound is enabled by default where browser autoplay permits it. The main panel contains the Sound on/off bitmap button (showing the current sound state) and Volume slider. Otherwise sound begins on the first interaction or when **On** is pressed. No samples, audio files or external dependencies are used.
+The advanced **Sound** panel is hidden by default. Press **S** four times consecutively (within 1.5 seconds between presses) to show or hide it. Pressing **Start** activates the sound engine within the user's browser interaction. The main panel contains the Sound on/off bitmap button (showing the current sound state) and Volume slider. If audio initialization is blocked, click the Sound button to retry. No samples, audio files or external dependencies are used.
 
 - **Collision:** each new polygon contact excites two independent resonant spectra, one per object. Sustained overlaps do not retrigger. Collisions are the only sound trigger.
 - **Geometry and colour:** base frequency combines logarithmic polygon size (75% of the logarithmic pitch position) and RGB colour (25%). Larger objects tend to sound lower; red tones lower the pitch and blue tones raise it, with a smaller brightness contribution. Larger polygons have a higher excitation amplitude, with an approximately 2.5 dB gain difference between the smallest and largest supported sizes at equal impact speed. Edge lengths, compactness, skew and RGB shape partial ratios, spectral weights and damping. Relative impact speed also determines excitation and horizontal position determines stereo pan.
