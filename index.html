@@ -221,7 +221,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #help #start{margin-top:8px}
 }
 #controls::before{inset:-34px 0 0}
-@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(4,12px);row-gap:2px}}
+@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(5,12px);row-gap:2px}}
 /* Compact touch layout; retain whole-pixel bitmap dimensions. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #controls{gap:4px;padding:5px 9px max(8px,env(safe-area-inset-bottom))}
@@ -246,7 +246,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 }
 /* Whole-pixel logo scaling on narrow screens. */
 @media (max-width:251px){#panel #title{width:114px;height:15px}}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
 <image id="helpOriginal" x="0" y="0" width="425" height="112"/>
 <!-- The 2001 thumbnails traced as vector shapes from the original 425 × 112 JPEG. -->
 <svg x="114" y="0" width="81" height="74" viewBox="0 0 81 74" overflow="hidden">
@@ -328,6 +328,31 @@ function transparentArt(im,src){const raw=new Image();raw.onload=()=>{const cv=d
 function art(id,alt){const im=new Image();im.alt=alt||'';im.className='art';transparentArt(im,assets[id]);return im}
 transparentArt($('title'),assets[12121]);$('helpOriginal').setAttribute('href',assets.example);
 $('start').append(art(27192,'Start'));assets.randomButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAc0lEQVR4nMWS0Q6AIAhFua1vlW+Cn7UHWmM1yVLHeXDuehFQUGulGQD4etU2JfE/ztwAbLXNJXqlx/Ma5Z2ZgIhECrOKlJbJTr1nXGHWPaiLWcebC2jmvtW7InfmnDf7ti+Jg58erwQDZKDHtAJmzXzzTA40Mz22flJC0QAAAABJRU5ErkJggg==';$('randomize').append(art('randomButton','Random'));$('reset').append(art(27303,'reset'));$('savePNG').append(art('pngButton','PNG'));
+assets.fullButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAX0lEQVR4nOWTUQrAMAhDk7Gz1jPZy7qPQRlsxTAKMva+AgYjoowIaJAEMPOTPEtDpOx6sD6lyLa23WcgAPeW+sz6sD3qu0gbVu78r9nqj11xb2Z96NfZ6q0tp/jWKjkAuxMoqy7zQEIAAAAASUVORK5CYII=';
+assets.exitFullButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAe0lEQVR4nNWTUQ6AIAxDO+NZ7ZngsvixZEFERgSN9oN0ZNvbEpCUEoYlItYn920t42AA9xaYwxYRPQvzXQmAELZGBhnNayYZrUT9+cYFk3F1M/JGGhqsE3Mlh43j3qZxcBe7CnhjbwUUcxiyircSdyz/rT0kMs753//TDtJ0TRtd2RYVAAAAAElFTkSuQmCC';
+function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function syncFullscreen(){
+ const b=$('fullscreenBtn'),active=fullscreenActive();
+ b.replaceChildren(art(active?'exitFullButton':'fullButton',active?'Exit':'Full'));
+ b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');
+ b.title=active?'Exit fullscreen (F)':'Fullscreen (F)';
+}
+async function toggleFullscreen(){
+ try{
+  if(fullscreenActive()){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);
+  }else{
+   const root=document.documentElement,enter=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!enter)throw Error('Fullscreen is not supported by this browser.');
+   await enter.call(root);
+  }
+ }catch(err){console.warn('Fullscreen:',err);alert('Fullscreen is unavailable in this browser or window.');}
+ syncFullscreen();
+}
+$('fullscreenBtn').onclick=()=>void toggleFullscreen();
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('webkitfullscreenchange',syncFullscreen);
+syncFullscreen();
 document.documentElement.style.setProperty('--track',`url(${assets[9213]})`);document.documentElement.style.setProperty('--thumb',`url(${assets[27354]})`);
 const specs=[['rotation','Rotation Speed',0,20],['change','Change Rate',0,100],['opacity','Transparency',0.01,100],['orbit','Orbit',0,20],['size','Size Range',7,80],['num','Num of objects',1,1000]];
 // Gravity is a separate control, compactly placed above the control strip.
@@ -390,6 +415,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
  if(!$('help').hidden){soundKeyCount=0;return;}
  if(!e.target.isContentEditable&&!(e.target instanceof HTMLInputElement&& !['range','checkbox','color','button'].includes(e.target.type))&&soundShortcut(e.key,performance.now())){e.preventDefault();return;}
+ if(e.key.toLowerCase()==='f'&&!e.target.isContentEditable){e.preventDefault();void toggleFullscreen();return;}
  if(e.key.toLowerCase()==='c'||e.key==='Escape'){e.preventDefault();toggleControls();return;}
  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement||e.target instanceof HTMLSelectElement)return;
  if(e.key==='Enter'){e.preventDefault();togglePause();}

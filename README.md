@@ -22,7 +22,7 @@ Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download
 - **Random:** randomize all visual and audio parameter values, colours, toggles and movement directions. The full object count range is reachable, with a bias toward lighter scenes. The sound on/off and pause states are preserved.
 - **Reset:** restore visual defaults.
 
-Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
+Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation. Press **F** or the **Full** bitmap button to enter or exit fullscreen when supported by the browser.
 
 - **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails and visible pulses but excluding interface controls.
 
