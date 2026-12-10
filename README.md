@@ -24,6 +24,7 @@ Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation. Press **F** or the **Full** bitmap button to enter or exit fullscreen when supported by the browser.
 
+- **Rec / Stop:** record the final stereo output, including reverberation, master volume and limiting, then download an uncompressed 16-bit PCM WAV at the audio context sample rate. Recording is active only between button presses and automatically saves at a 256 MiB memory limit (roughly 23 minutes at 48 kHz). AudioWorklet capture falls back to native ScriptProcessor where needed. No microphone or external service is used.
 - **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails and visible pulses but excluding interface controls.
 
 ## Sound engine

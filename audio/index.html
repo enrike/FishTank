@@ -221,7 +221,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #help #start{margin-top:8px}
 }
 #controls::before{inset:-34px 0 0}
-@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(5,12px);row-gap:2px}}
+@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(6,12px);row-gap:2px}}
 /* Compact touch layout; retain whole-pixel bitmap dimensions. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #controls{gap:4px;padding:5px 9px max(8px,env(safe-area-inset-bottom))}
@@ -246,7 +246,9 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 }
 /* Whole-pixel logo scaling on narrow screens. */
 @media (max-width:251px){#panel #title{width:114px;height:15px}}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
+#recordAudio[aria-pressed="true"]{outline:1px solid #b32222;outline-offset:1px}
+@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{align-self:end}}
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="recordAudio" aria-label="Record audio" title="Record stereo WAV" aria-pressed="false"></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
 <image id="helpOriginal" x="0" y="0" width="425" height="112"/>
 <!-- The 2001 thumbnails traced as vector shapes from the original 425 × 112 JPEG. -->
 <svg x="114" y="0" width="81" height="74" viewBox="0 0 81 74" overflow="hidden">
@@ -533,7 +535,7 @@ function fit(){
 
 /* Native synthesis. No samples or external dependencies. */
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
-let ac=null,masterBus=null,synthBus=null,reverb=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
+let ac=null,recordOutput=null,masterBus=null,synthBus=null,reverb=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAhklEQVR4nM2S0Q6AIAhFu81vlW/Sn7UHNsauWCtbdh6c6QkYgtbaNgeAZ0H2ycQzxLkB6Gobf06OmV6jk5A0ugZQSraNabUKOSJVTSvFPqlczk2qYuF8XE3jtf5HdS41jZxGRc0QJuv536y9CPXfc6/n/snDOSgl01ic9J/H8jNE6sr3XskBsK84tKBp7TMAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAjElEQVR4nMVSQQ7AIAgri2+VN8Fn3YGkIeiWHbbZGGNrAYPIGANvQ0SepD1eL/wcBwARIY8zd14VpehXsdlWFAAtiLvOKcx6KUPFrFMvsWZd1cPJcNKccNHz8GV3VnLe7LlXVJ2LYptrf4H5Tdg/az8j2o7oeUxH8GVzbrCMLWKm2VaH8Deo+s7/3okTl+BCXWLtjxoAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
@@ -687,7 +689,7 @@ function makeAudio(){
  for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
  limiter.curve=curve;limiter.oversample='none';
  synthBus=ac.createGain();reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);
- masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
+ masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);recordOutput=limiter;
 }
 function nativeFallback(reason){
  const failed=modalNode;modalReady=false;modalNode=null;
@@ -741,7 +743,7 @@ function stopAudio(){
  if(ac&&masterBus){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  if(modalReady)modalNode.port.postMessage({type:'release'});
  for(const v of encounterPool){if(v.amp){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);}v.until=t+.09;v.source=null;v.followModes=null;}
- const old=ac;clearTimeout(suspendTimer);suspendTimer=setTimeout(()=>{if(!audioEnabled&&!audioBusy&&ac===old&&old.state==='running')old.suspend().catch(()=>{});},150);}
+ const old=ac;clearTimeout(suspendTimer);suspendTimer=setTimeout(()=>{if(!audioEnabled&&!audioBusy&&!recording&&!recordingBusy&&ac===old&&old.state==='running')old.suspend().catch(()=>{});},150);}
  updateAudioButton();$('audioStatus').textContent='Sound off';
 }
 let autoSoundPending=true,dspAttempted=false;
@@ -789,6 +791,87 @@ $('audioEnable').onclick=()=>{
  if(audioEnabled){clearAutoStart();stopAudio();return;}
  void startAudio();
 };
+
+// Record the post-limiter output through a silent, temporary branch.
+assets.recButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAbUlEQVR4nM2UUQrAMAhDk7GzzjPVy7oPYZSOWiYb7v1FImIqpZmhiK1qMIB96SBpZiQBXCG5dOLiTyGA1o7AIaKDYai4vNtiRHSd+awz19iTnP1oxRkv3Hk6g8ze/rq9nBVj1rf2ESJa+bdUcgJm6i6v8M98TwAAAABJRU5ErkJggg==';
+assets.stopRecButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAfElEQVR4nM1UQQrAMAgzY29d39R9tjsIIupa6gpdTpIagxGK1hpNAkBC5XF8H5FGvAEAqaVBk51XZjgbQ/4IIKJaL02VchvGwDdohmvP+CGnH81KqScWmUTgrS2HGaz3XoJheIG3aN5k/ijhmYaBxffua8KexGl2/i078QBZn0vWKJqXNAAAAABJRU5ErkJggg==';
+let recording=null,recordingBusy=false,recorderModule=null;
+const MAX_RECORD_BYTES=256*1024*1024;
+function syncRecordButton(){
+ const b=$('recordAudio'),active=!!recording;
+ b.replaceChildren(art(active?'stopRecButton':'recButton',active?'Stop':'Rec'));
+ b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',active?'Stop recording and save WAV':'Record audio');
+ b.title=active?'Stop recording and save WAV':'Record stereo WAV';b.disabled=recordingBusy;
+}
+function wavHeader(sampleRate,bytes){
+ const h=new ArrayBuffer(44),v=new DataView(h),str=(offset,s)=>{for(let i=0;i<s.length;i++)v.setUint8(offset+i,s.charCodeAt(i));};
+ str(0,'RIFF');v.setUint32(4,36+bytes,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes,true);return h;
+}
+function collectPCM(rec,pcm){
+ if(recording!==rec||!(pcm instanceof Int16Array)||!pcm.length)return;
+ const allowed=Math.floor((MAX_RECORD_BYTES-rec.bytes)/4)*2;
+ if(pcm.length>allowed)pcm=pcm.subarray(0,allowed);
+ if(pcm.length){rec.chunks.push(pcm);rec.bytes+=pcm.byteLength;}
+ if(rec.bytes>=MAX_RECORD_BYTES&&!rec.stopping){rec.limited=true;stopRecording();}
+}
+function finishRecording(rec){
+ if(recording!==rec)return;
+ clearTimeout(rec.timer);
+ try{recordOutput.disconnect(rec.node);}catch{}
+ try{rec.node.disconnect();}catch{}
+ if(rec.node.port){rec.node.port.onmessage=null;rec.node.port.close();}
+ else rec.node.onaudioprocess=null;
+ recording=null;recordingBusy=false;syncRecordButton();
+ if(rec.bytes){
+  const blob=new Blob([wavHeader(rec.sampleRate,rec.bytes),...rec.chunks],{type:'audio/wav'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='FishTank-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+ rec.chunks.length=0;
+ if(!audioEnabled&&!audioBusy&&ac.state==='running')ac.suspend().catch(()=>{});
+ if(rec.limited)alert('Recording saved: memory limit reached.');
+}
+function stopRecording(){
+ const rec=recording;if(!rec||rec.stopping)return;rec.stopping=true;recordingBusy=true;syncRecordButton();
+ if(rec.node.port){rec.node.port.postMessage('stop');rec.timer=setTimeout(()=>finishRecording(rec),1500);}
+ else finishRecording(rec);
+}
+async function startRecording(){
+ if(recording||recordingBusy)return;recordingBusy=true;syncRecordButton();let rec=null;
+ try{
+  if(!audioEnabled&&!audioBusy)await startAudio();
+  if(!ac||!recordOutput||ac.state!=='running')throw Error('Enable sound before recording.');
+  rec={sampleRate:ac.sampleRate,chunks:[],bytes:0,node:null,stopping:false,limited:false,timer:0};
+  if(ac.audioWorklet&&typeof AudioWorkletNode==='function'){
+   try{
+    if(!recorderModule){
+     const url=URL.createObjectURL(new Blob(["class FishRecorder extends AudioWorkletProcessor{\n constructor(){super();this.chunk=new Int16Array(8192);this.used=0;this.done=false;\n this.port.onmessage=e=>{if(e.data==='stop'&&!this.done){this.done=true;this.flush();this.port.postMessage({done:true});}};}\n flush(){if(!this.used)return;const data=this.used===this.chunk.length?this.chunk:this.chunk.slice(0,this.used);this.port.postMessage({pcm:data},[data.buffer]);this.chunk=new Int16Array(8192);this.used=0;}\n process(inputs){\n if(this.done)return false;const input=inputs[0];if(!input||!input.length)return true;\n const left=input[0],right=input[1]||left;\n for(let i=0;i<left.length;i++){const l=Math.max(-1,Math.min(1,left[i])),r=Math.max(-1,Math.min(1,right[i]));this.chunk[this.used++]=Math.round(l*(l<0?32768:32767));this.chunk[this.used++]=Math.round(r*(r<0?32768:32767));if(this.used===this.chunk.length)this.flush();}\n return true;\n }}\nregisterProcessor('fish-recorder',FishRecorder);"],{type:'text/javascript'}));
+     recorderModule=withTimeout(ac.audioWorklet.addModule(url),2500,'Recorder worklet timed out').finally(()=>URL.revokeObjectURL(url));
+    }
+    await recorderModule;
+    rec.node=new AudioWorkletNode(ac,'fish-recorder',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit'});
+    rec.node.port.onmessage=e=>{if(e.data.pcm)collectPCM(rec,e.data.pcm);if(e.data.done)finishRecording(rec);};
+    rec.node.onprocessorerror=()=>{if(recording===rec){finishRecording(rec);alert('Recording interrupted by the audio processor.');}};
+   }catch(err){recorderModule=null;console.warn('Recorder fallback:',err);rec.node=null;}
+  }
+  if(!rec.node){
+   if(!ac.createScriptProcessor)throw Error('Audio recording is unavailable in this browser.');
+   rec.node=ac.createScriptProcessor(4096,2,1);
+   rec.node.onaudioprocess=e=>{
+    if(recording!==rec||rec.stopping)return;
+    const left=e.inputBuffer.getChannelData(0),right=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):left;
+    const pcm=new Int16Array(left.length*2);
+    for(let i=0;i<left.length;i++){const l=Math.max(-1,Math.min(1,left[i])),r=Math.max(-1,Math.min(1,right[i]));pcm[2*i]=Math.round(l*(l<0?32768:32767));pcm[2*i+1]=Math.round(r*(r<0?32768:32767));}
+    collectPCM(rec,pcm);
+   };
+  }
+  clearTimeout(suspendTimer);recording=rec;recordOutput.connect(rec.node);rec.node.connect(ac.destination);
+ }catch(err){if(recording===rec&&rec)finishRecording(rec);console.warn('Recording:',err);alert(String(err.message||err));}
+ finally{recordingBusy=false;syncRecordButton();}
+}
+$('recordAudio').onclick=()=>{if(recordingBusy)return;if(recording)stopRecording();else void startRecording();};
+syncRecordButton();
+
 // Shape descriptors are computed from the actual local polygon geometry.
 // Translation and rotation do not change the intrinsic shape or its pitch.
 const shapeAudioCache=new WeakMap();
