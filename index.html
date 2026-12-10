@@ -213,7 +213,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 #help #start:hover{opacity:.7}
 #help #start[hidden]{display:none}
 #help #history{grid-row:2;align-self:center;margin:0}
-#panel #title{width:114px;height:15px;aspect-ratio:114/15;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
+#panel #title{width:228px;height:30px;aspect-ratio:114/15;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #help{gap:28px;padding:20px 16px}
  #help #start{width:76px;height:44px;min-width:76px;min-height:44px}
@@ -222,6 +222,28 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 }
 #controls::before{inset:-34px 0 0}
 @media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(4,12px);row-gap:2px}}
+/* Compact touch layout; retain whole-pixel bitmap dimensions. */
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){
+ #controls{gap:4px;padding:5px 9px max(8px,env(safe-area-inset-bottom))}
+ #audioPanel{gap:4px;padding:5px 9px 8px}
+ #colors{grid-template-columns:32px minmax(0,1fr) 32px minmax(0,1fr);gap:3px 5px;font-size:11px}
+ #colors input[type=color]{width:32px;height:32px}
+ #drawingToggles{gap:9px}
+ #drawingToggles label{min-height:28px;font-size:11px;gap:5px}
+ #trails,#stroke,#pulses{width:19px;height:19px}
+ #controls .sliders,#audioGrid.sliders{grid-auto-rows:46px;gap:2px 10px}
+ #controls .param,#audioGrid .param{grid-template-rows:17px 29px}
+ #controls .param .caption,#audioGrid .param .caption{font-size:11px;line-height:17px}
+ .value{font-size:11px;line-height:17px}
+ .range,.dualRange{height:29px}
+ .range::-webkit-slider-thumb{height:21px;margin-top:-9px}
+ .range::-moz-range-thumb{height:21px}
+ .param:has(.dir){grid-template-columns:minmax(0,1fr) 29px}
+ .dir{width:29px;height:29px}
+ #controls .actions button:not(.mobile-only),#audioPanel .actions button{height:38px;min-height:38px}
+ #controls .actions .mobile-only{min-height:38px;padding:3px}
+ #audioPanel header,#audioStatus{font-size:11px;line-height:16px}
+}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
 <image id="helpOriginal" x="0" y="0" width="425" height="112"/>
 <!-- The 2001 thumbnails traced as vector shapes from the original 425 × 112 JPEG. -->
@@ -363,7 +385,49 @@ document.addEventListener('keydown',e=>{
 });
 // Reimplemented motion: attraction to the nearest similarly colored object, orbiting
 // and individual rotation. The exact compiled Lingo equations were not recovered.
-function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100,movement=s.movement/100;for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx*movement;o.y+=o.vy*movement;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}}}
+// Exact nearest-neighbour search in x order. Keep the original sequential
+// movement updates and original-index tie break.
+const neighbourOrder=[];
+function prepareNeighbours(list){
+ neighbourOrder.length=list.length;
+ for(let i=0;i<list.length;i++){const o=list[i];o.neighbourIndex=i;neighbourOrder[i]=o;}
+ neighbourOrder.sort((a,b)=>a.x-b.x||a.neighbourIndex-b.neighbourIndex);
+ for(let i=0;i<list.length;i++)neighbourOrder[i].neighbourRank=i;
+}
+function nearestSorted(o){
+ let best=Infinity,near=null;
+ const list=neighbourOrder,n=list.length;
+ let left=o.neighbourRank-1,right=o.neighbourRank+1;
+ while(left>=0||right<n){
+  const dl=left>=0?o.x-list[left].x:Infinity,dr=right<n?list[right].x-o.x:Infinity;
+  const dx=dl<=dr?dl:dr;
+  if(dx*dx>best)break;
+  const p=dl<=dr?list[left--]:list[right++];
+  const dy=p.y-o.y,spatial=dx*dx+dy*dy;
+  if(spatial>best)continue;
+  const r=p.color[0]-o.color[0],g=p.color[1]-o.color[1],b=p.color[2]-o.color[2];
+  const d=spatial+(r*r+g*g+b*b)*.6;
+  if(d<best||(d===best&&near&&p.neighbourIndex<near.neighbourIndex)){best=d;near=p;}
+ }
+ return near;
+}
+function repairNeighbourOrder(o){
+ const list=neighbourOrder;let k=o.neighbourRank;
+ while(k>0&&list[k-1].x>o.x){const p=list[k-1];list[k]=p;p.neighbourRank=k;k--;}
+ while(k+1<list.length&&list[k+1].x<o.x){const p=list[k+1];list[k]=p;p.neighbourRank=k;k++;}
+ list[k]=o;o.neighbourRank=k;
+}
+function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100,movement=s.movement/100;
+ const sorted=objects.length>=64;if(sorted)prepareNeighbours(objects);else neighbourOrder.length=0;
+ for(let i=0;i<objects.length;i++){let o=objects[i],near=null,best=Infinity;
+ if(sorted)near=nearestSorted(o);else{for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}}
+ if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx*movement;o.y+=o.vy*movement;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}if(sorted)repairNeighbourOrder(o);
+ }}
+function objectFill(o){
+ const r=Math.round(o.color[0]),g=Math.round(o.color[1]),b=Math.round(o.color[2]),key=(r<<16)|(g<<8)|b;
+ if(o.fillKey!==key){o.fillKey=key;o.fillCSS='rgb('+r+','+g+','+b+')';}
+ return o.fillCSS;
+}
 let trailFadeElapsed=0;
 function trailFadeAlpha(elapsed,duration){return 1-Math.exp(-Math.log(100)*elapsed/(1000*duration));}
 function draw(dt=0){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.background;ctx.fillRect(0,0,W,H);trailFadeElapsed=0;}else if(s.trailDuration<21){
@@ -372,7 +436,7 @@ function draw(dt=0){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.backg
  if(trailFadeElapsed>=Math.min(100,s.trailDuration*20)){
   ctx.fillStyle=s.background;ctx.globalAlpha=trailFadeAlpha(trailFadeElapsed,s.trailDuration);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;trailFadeElapsed=0;
  }
-}else trailFadeElapsed=0;ctx.globalAlpha=clamp(s.opacity/100,0,1);ctx.lineJoin='miter';for(const o of objects){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);ctx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);ctx.fillStyle=`rgb(${o.color.map(Math.round).join(',')})`;ctx.strokeStyle='#151515';ctx.lineWidth=1/Math.max(.15,o.scale);ctx.fill(shape);if(s.stroke)ctx.stroke(shape);ctx.restore()}ctx.globalAlpha=1;dirty=false;}
+}else trailFadeElapsed=0;ctx.globalAlpha=clamp(s.opacity/100,0,1);ctx.lineJoin='miter';for(const o of objects){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);ctx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);ctx.fillStyle=objectFill(o);ctx.fill(shape);if(s.stroke){ctx.strokeStyle='#151515';ctx.lineWidth=1/Math.max(.15,o.scale);ctx.stroke(shape);}ctx.restore()}ctx.globalAlpha=1;dirty=false;}
 const pulseCanvas=$('pulseCanvas'),pulseCtx=pulseCanvas.getContext('2d');const rings=[];const MAX_PULSE_MS=3000;let pulseTime=0,pulseElapsed=0;
 function addPulse(o){
  if(rings.length>=256)rings.shift();
@@ -380,9 +444,10 @@ function addPulse(o){
  const radius=Math.max(1,...outline.map(([x,y])=>Math.hypot(x,y)));
  rings.push({object:o,outline,radius,color:o.color.slice(),start:pulseTime,created:pulseElapsed,duration:1000*resonanceDuration(o)*movementRate()});
 }
+let pulsePainted=false;
 function drawPulses(){
- pulseCtx.clearRect(0,0,W,H);
- if(!s.pulses)return;
+ if(pulsePainted)pulseCtx.clearRect(0,0,W,H);pulsePainted=false;
+ if(!s.pulses||!rings.length)return;
  for(let i=rings.length-1;i>=0;i--){
   const p=rings[i],u=Math.max((pulseTime-p.start)/p.duration,(pulseElapsed-p.created)/MAX_PULSE_MS);
   if(u>=1){rings.splice(i,1);continue;}
@@ -396,7 +461,7 @@ function drawPulses(){
   pulseCtx.closePath();pulseCtx.lineJoin='miter';
   pulseCtx.globalAlpha=.6*(1-u);pulseCtx.lineWidth=1.5;
   pulseCtx.strokeStyle='rgb('+p.color.map(Math.round).join(',')+')';
-  pulseCtx.stroke();
+  pulseCtx.stroke();pulsePainted=true;
  }
  pulseCtx.globalAlpha=1;
 }
@@ -419,8 +484,8 @@ function fit(){
  panel.style.setProperty('--logo-top',Math.round((H-480*uiScale)/2+5*uiScale)+'px');
  panel.style.setProperty('--logo-right',Math.round((W-640*uiScale)/2+5*uiScale)+'px');
 
- if(W===oldW&&H===oldH&&c.width===W&&c.height===H)return;
  const dpr=Math.min(window.devicePixelRatio||1,2);
+ if(W===oldW&&H===oldH&&c.width===Math.round(W*dpr)&&c.height===Math.round(H*dpr))return;
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
  ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
  pulseCanvas.width=c.width;pulseCanvas.height=c.height;pulseCtx.setTransform(c.width/W,0,0,c.height/H,0,0);rings.length=0;
@@ -430,16 +495,17 @@ function fit(){
 
 /* Native synthesis. No samples or external dependencies. */
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
-let ac=null,masterBus=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
+let ac=null,masterBus=null,synthBus=null,reverb=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAhklEQVR4nM2S0Q6AIAhFu81vlW/Sn7UHNsauWCtbdh6c6QkYgtbaNgeAZ0H2ycQzxLkB6Gobf06OmV6jk5A0ugZQSraNabUKOSJVTSvFPqlczk2qYuF8XE3jtf5HdS41jZxGRc0QJuv536y9CPXfc6/n/snDOSgl01ic9J/H8jNE6sr3XskBsK84tKBp7TMAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAjElEQVR4nMVSQQ7AIAgri2+VN8Fn3YGkIeiWHbbZGGNrAYPIGANvQ0SepD1eL/wcBwARIY8zd14VpehXsdlWFAAtiLvOKcx6KUPFrFMvsWZd1cPJcNKccNHz8GV3VnLe7LlXVJ2LYptrf4H5Tdg/az8j2o7oeUxH8GVzbrCMLWKm2VaH8Deo+s7/3okTl+BCXWLtjxoAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
 function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_on':'audio_off',audioEnabled?'Mute':'Unmute'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));b.title=audioEnabled?'Sound on — click to mute':'Sound off — click to enable';}
 updateAudioButton();
 let collisionContacts=null;
+const contactSets=[new Set(),new Set()],collisionShapeCache=new WeakMap(),collisionShapes=[];
 const collisionIds=new WeakMap();let nextCollisionId=1;
 function collisionId(o){if(!collisionIds.has(o))collisionIds.set(o,nextCollisionId++);return collisionIds.get(o);}
-function resetContacts(){collisionContacts=null;}
+function resetContacts(){collisionContacts=null;contactSets[0].clear();contactSets[1].clear();collisionShapes.length=0;}
 function encounterActive(){return audioActive()&&audioSettings.master>0;}
 function audioRange(key,label,min,max,step,suffix='',parent=ag){
  const el=document.createElement('div');el.className='param';
@@ -528,6 +594,40 @@ function withTimeout(promise,ms,message){
  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
 }
 let suspendTimer=0;
+// HSL controls three independent room properties. Use a small native
+// damped feedback delay network so colour edits never rebuild a convolution IR.
+function backgroundRoom(hex){
+ const [r,g,b]=rgb(hex).map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b);
+ const delta=max-min,l=(max+min)/2;let h=0,sat=0;
+ if(delta>0){
+  sat=delta/(1-Math.abs(2*l-1));
+  h=max===r?((g-b)/delta+6)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;
+  h/=6;
+ }
+ const hueBrightness=.5-.5*Math.cos(h*2*Math.PI);
+ return {seconds:.35+3.15*l,wet:.06+.34*sat,cutoff:4500+sat*(1200*Math.pow(8,hueBrightness)-4500)};
+}
+function makeReverb(input,output){
+ const wet=ac.createGain();wet.gain.value=0;wet.connect(output);
+ const lines=[.0297,.0371,.0411,.0437,.0539,.0617].map((time,i)=>{
+  const delay=ac.createDelay(.2),filter=ac.createBiquadFilter(),feedback=ac.createGain(),level=ac.createGain();
+  delay.delayTime.value=time;filter.type='lowpass';filter.Q.value=.15;feedback.gain.value=0;level.gain.value=1/6;
+  input.connect(delay);delay.connect(filter);filter.connect(feedback);feedback.connect(delay);filter.connect(level);
+  if(ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=i%2===0?-.75:.75;level.connect(pan);pan.connect(wet);}else level.connect(wet);
+  return {time,filter,feedback};
+ });
+ return {wet,lines,colour:null};
+}
+function updateReverb(now){
+ if(!reverb||reverb.colour===s.background)return;
+ reverb.colour=s.background;
+ const room=backgroundRoom(s.background);
+ smooth(reverb.wet.gain,room.wet,now,.08);
+ for(const line of reverb.lines){
+  smooth(line.feedback.gain,Math.exp(Math.log(.001)*line.time/room.seconds),now,.08);
+  smooth(line.filter.frequency,Math.min(room.cutoff,ac.sampleRate*.44),now,.08);
+ }
+}
 function makeAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported');
  ac=new AC({latencyHint:'interactive'});masterBus=ac.createGain();masterBus.gain.value=0;
@@ -535,6 +635,7 @@ function makeAudio(){
  const limiter=ac.createWaveShaper();const curve=new Float32Array(4097);
  for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
  limiter.curve=curve;limiter.oversample='none';
+ synthBus=ac.createGain();synthBus.connect(masterBus);reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);
  masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
 }
 function nativeFallback(reason){
@@ -551,7 +652,7 @@ async function setupModal(){
  if(!ac.audioWorklet||typeof AudioWorkletNode==='undefined')return;
  let url,node;
  try{
-  url=URL.createObjectURL(new Blob(["\nclass FishModalProcessor extends AudioWorkletProcessor {\n constructor(){\n  super();this.voices=new Map();this.mix=new Float64Array(128);this.ready=false;\n  this.port.onmessage=e=>{\n   const m=e.data;\n   if(m.type==='remove'){this.voices.delete(m.id);return;}\n   if(m.type==='release'){\n    for(const v of this.voices.values()){v.release=Math.max(currentFrame,v.start);v.releaseEnd=v.release+Math.round(.025*sampleRate);}\n    return;\n   }\n   if(m.type!=='strike')return;\n   const start=Math.max(currentFrame,m.start);\n   const p=m.modes.map(p=>{\n    const n=Math.max(1,Math.round(p.decay*sampleRate));\n    const a=Math.max(1,Math.round(m.attack*sampleRate));\n    const peak=Math.max(.00002,p.peak),w=2*Math.PI*p.frequency/sampleRate;\n    const r=Math.exp(Math.log(Math.min(.5,.00001/peak))/Math.max(1,n-a));\n    return {n,a,age:0,y1:0,y2:-Math.sin(w)*peak/r,k:2*r*Math.cos(w),r2:r*r};\n   });\n   const theta=(m.pan+1)*Math.PI/4;\n   this.voices.set(m.id,{start,p,left:Math.cos(theta),right:Math.sin(theta),release:Infinity,releaseEnd:Infinity});\n  };\n }\n process(inputs,outputs){\n  const out=outputs[0];if(!out||!out.length)return true;\n  if(!this.ready){this.ready=true;this.port.postMessage({type:'ready'});}\n  const left=out[0],right=out[1]||left,n=left.length,frame=currentFrame;\n  if(this.mix.length<n)this.mix=new Float64Array(n);\n  const mix=this.mix;\n  for(const [id,v] of this.voices){\n   const offset=Math.max(0,v.start-frame);if(offset>=n)continue;\n   if(v.releaseEnd<=frame){this.voices.delete(id);continue;}\n   mix.fill(0,offset,n);\n   let alive=false;\n   for(const p of v.p){\n    if(p.age>=p.n)continue;\n    let y1=p.y1,y2=p.y2,age=p.age;\n    const end=Math.min(n,offset+p.n-age),attackEnd=Math.min(end,offset+Math.max(0,p.a-age));\n    let i=offset;\n    for(;i<attackEnd;i++){const y=p.k*y1-p.r2*y2;y2=y1;y1=y;mix[i]+=y*(age++/p.a);}\n    for(;i<end;i++){const y=p.k*y1-p.r2*y2;y2=y1;y1=y;mix[i]+=y;age++;}\n    p.y1=y1;p.y2=y2;p.age=age;\n    if(age<p.n)alive=true;\n   }\n   for(let i=offset;i<n;i++){\n    const release=frame+i<v.release?1:Math.max(0,(v.releaseEnd-frame-i)/Math.max(1,v.releaseEnd-v.release));\n    const x=mix[i]*release;left[i]+=x*v.left;if(right!==left)right[i]+=x*v.right;\n   }\n   if(!alive||v.releaseEnd<=frame+n)this.voices.delete(id);\n  }\n  return true;\n }\n}\nregisterProcessor('fish-modal',FishModalProcessor);\n"],{type:'text/javascript'}));
+  url=URL.createObjectURL(new Blob(["\nclass FishModalProcessor extends AudioWorkletProcessor {\n constructor(){\n  super();this.voices=new Map();this.mix=new Float64Array(128);this.ready=false;\n  this.port.onmessage=e=>{\n   const m=e.data;\n   if(m.type==='remove'){this.voices.delete(m.id);return;}\n   if(m.type==='release'){\n    for(const v of this.voices.values()){v.release=Math.max(currentFrame,v.start);v.releaseEnd=v.release+Math.round(.025*sampleRate);}\n    return;\n   }\n   if(m.type==='retune'){\n    for(const update of m.voices){const v=this.voices.get(update.id);if(v)for(const p of v.p)p.targetW=p.w0*update.ratio;}\n    return;\n   }\n   if(m.type!=='strike')return;\n   const start=Math.max(currentFrame,m.start);\n   const p=m.modes.map(p=>{\n    const n=Math.max(1,Math.round(p.decay*sampleRate));\n    const a=Math.max(1,Math.round(m.attack*sampleRate));\n    const peak=Math.max(.00002,p.peak),w=2*Math.PI*p.frequency/sampleRate;\n    const r=Math.exp(Math.log(Math.min(.5,.00001/peak))/Math.max(1,n-a));\n    return {n,a,age:0,y1:0,y2:-Math.sin(w)*peak/r,k:2*r*Math.cos(w),r2:r*r,r,w,w0:w,targetW:w,cos:Math.cos(w),sin:Math.sin(w)};\n   });\n   const theta=(m.pan+1)*Math.PI/4;\n   this.voices.set(m.id,{start,p,left:Math.cos(theta),right:Math.sin(theta),release:Infinity,releaseEnd:Infinity});\n  };\n }\n process(inputs,outputs){\n  const out=outputs[0];if(!out||!out.length)return true;\n  if(!this.ready){this.ready=true;this.port.postMessage({type:'ready'});}\n  const left=out[0],right=out[1]||left,n=left.length,frame=currentFrame;\n  if(this.mix.length<n)this.mix=new Float64Array(n);\n  const mix=this.mix;\n  for(const [id,v] of this.voices){\n   const offset=Math.max(0,v.start-frame);if(offset>=n)continue;\n   if(v.releaseEnd<=frame){this.voices.delete(id);continue;}\n   mix.fill(0,offset,n);\n   let alive=false;\n   for(const p of v.p){\n    if(p.age>=p.n)continue;\n    // Retune at block boundaries, preserving phase and envelope state.\n    if(Math.abs(p.targetW-p.w)>1e-8){\n     const w=p.w+(p.targetW-p.w)*(1-Math.exp(-n/(sampleRate*.035)));\n     const cos=Math.cos(w),sin=Math.sin(w),q=(p.y1*p.cos-p.r*p.y2)/p.sin;\n     p.y2=(p.y1*cos-q*sin)/p.r;p.w=w;p.cos=cos;p.sin=sin;p.k=2*p.r*cos;\n    }\n    let y1=p.y1,y2=p.y2,age=p.age;\n    const end=Math.min(n,offset+p.n-age),attackEnd=Math.min(end,offset+Math.max(0,p.a-age));\n    let i=offset;\n    for(;i<attackEnd;i++){const y=p.k*y1-p.r2*y2;y2=y1;y1=y;mix[i]+=y*(age++/p.a);}\n    for(;i<end;i++){const y=p.k*y1-p.r2*y2;y2=y1;y1=y;mix[i]+=y;age++;}\n    p.y1=y1;p.y2=y2;p.age=age;\n    if(age<p.n)alive=true;\n   }\n   for(let i=offset;i<n;i++){\n    const release=frame+i<v.release?1:Math.max(0,(v.releaseEnd-frame-i)/Math.max(1,v.releaseEnd-v.release));\n    const x=mix[i]*release;left[i]+=x*v.left;if(right!==left)right[i]+=x*v.right;\n   }\n   if(!alive||v.releaseEnd<=frame+n)this.voices.delete(id);\n  }\n  return true;\n }\n}\nregisterProcessor('fish-modal',FishModalProcessor);\n"],{type:'text/javascript'}));
   await withTimeout(ac.audioWorklet.addModule(url),2500,'DSP module did not load');
   node=new AudioWorkletNode(ac,'fish-modal',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
   modalNode=node;
@@ -559,7 +660,7 @@ async function setupModal(){
    node.port.onmessage=e=>{if(e.data&&e.data.type==='ready')resolve();};
    node.onprocessorerror=()=>reject(new Error('DSP processor failed to start'));
   });
-  node.connect(masterBus);
+  node.connect(synthBus);
   await withTimeout(ready,1800,'DSP processor did not start');
   modalReady=true;
   node.port.onmessage=null;
@@ -588,7 +689,7 @@ function stopAudio(){
  audioEnabled=false;if(!s.pulses)resetContacts();
  if(ac&&masterBus){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  if(modalReady)modalNode.port.postMessage({type:'release'});
- for(const v of encounterPool){if(v.amp){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);}v.until=t+.09;}
+ for(const v of encounterPool){if(v.amp){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);}v.until=t+.09;v.source=null;v.followModes=null;}
  const old=ac;clearTimeout(suspendTimer);suspendTimer=setTimeout(()=>{if(!audioEnabled&&!audioBusy&&ac===old&&old.state==='running')old.suspend().catch(()=>{});},150);}
  updateAudioButton();$('audioStatus').textContent='Sound off';
 }
@@ -683,25 +784,46 @@ function colourSound(o){
  const f=clamp(low*Math.pow(high/low,pitch)*dopplerRatio(o),low,high);
  return [f,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
+function followColour(now){
+ const updates=[];
+ for(const v of encounterPool){
+  if(v.until<=now){v.source=null;v.followModes=null;continue;}
+  if(!v.source||now<v.start||now>=v.end)continue;
+  const delta=colourFeatures(v.source).pitch-v.colourPitch;
+  const ratio=clamp(Math.exp(v.pitchSpan*delta),Math.min(1,v.minRatio),Math.max(1,v.maxRatio));
+  if(Math.abs(ratio/v.followRatio-1)<.00058)continue;
+  v.followRatio=ratio;
+  if(modalReady&&v.id!==undefined)updates.push({id:v.id,ratio});
+  else if(v.partials)for(let i=0;i<v.followModes.length;i++){
+   const mode=v.followModes[i];if(now<v.start+mode.decay)v.partials[i].osc.frequency.setTargetAtTime(mode.frequency*ratio,now,.035);
+  }
+ }
+ if(updates.length&&modalNode)modalNode.port.postMessage({type:'retune',voices:updates});
+}
 function updateAudio(t){
  if(!ac||!audioEnabled)return;
  if(t-lastAudioTick<40)return;lastAudioTick=t;
  const now=ac.currentTime;
- smooth(masterBus.gain,audioActive()?audioSettings.master/100:0,now,.035);
+ const active=audioActive();smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
+ updateReverb(now);if(active)followColour(now);
  // Release idle oscillator banks after two seconds, even below the polyphony cap.
  for(let i=encounterPool.length-1;i>=0;i--){const v=encounterPool[i];if(v.until<=now&&(i>=effectiveVoiceLimit()||now-v.until>2)){destroyVoice(v);encounterPool.splice(i,1);}}
 }
 // Match the exact transform used by draw(), then test convex quadrilaterals.
 function collisionShape(o){
+ let shape=collisionShapeCache.get(o);
+ if(!shape){shape={o,id:collisionId(o),points:Array.from({length:4},()=>[0,0]),axes:Array.from({length:4},()=>[0,0])};collisionShapeCache.set(o,shape);}
  const cos=Math.cos(o.angle),sin=Math.sin(o.angle),scale=o.scale;
- const points=vertices.map(([x,y])=>{
-  const u=scale*(o.flip*x+o.skew*y),v=scale*y;
-  return [o.x+cos*u-sin*v,o.y+sin*u+cos*v];
- });
+ const points=shape.points,axes=shape.axes;
  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
- for(const [x,y] of points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
- const axes=points.map(([x,y],i)=>{const p=points[(i+1)%points.length];return [y-p[1],p[0]-x];});
- return {o,id:collisionId(o),points,axes,minX,maxX,minY,maxY};
+ for(let i=0;i<vertices.length;i++){
+  const [x,y]=vertices[i],u=scale*(o.flip*x+o.skew*y),v=scale*y;
+  const px=o.x+cos*u-sin*v,py=o.y+sin*u+cos*v;
+  points[i][0]=px;points[i][1]=py;
+  minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);
+ }
+ for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length];axes[i][0]=p[1]-q[1];axes[i][1]=q[0]-p[0];}
+ shape.minX=minX;shape.maxX=maxX;shape.minY=minY;shape.maxY=maxY;return shape;
 }
 function polygonsTouch(a,b){
  for(const axes of [a.axes,b.axes])for(const [x,y] of axes){
@@ -713,14 +835,17 @@ function polygonsTouch(a,b){
  return true;
 }
 function scanCollisions(){
- const shapes=objects.map(collisionShape).sort((a,b)=>a.minX-b.minX);
- const previous=collisionContacts,current=new Set(),candidates=[];let seen=0;
+ const shapes=collisionShapes;shapes.length=objects.length;
+ for(let i=0;i<objects.length;i++)shapes[i]=collisionShape(objects[i]);
+ shapes.sort((a,b)=>a.minX-b.minX);
+ const previous=collisionContacts,current=previous===contactSets[0]?contactSets[1]:contactSets[0],candidates=[];current.clear();let seen=0;
  for(let i=0;i<shapes.length;i++){
   const a=shapes[i];
   for(let j=i+1;j<shapes.length;j++){
    const b=shapes[j];if(b.minX>a.maxX)break;
    if(a.maxY<b.minY||b.maxY<a.minY||!polygonsTouch(a,b))continue;
-   const key=a.id<b.id?a.id+':'+b.id:b.id+':'+a.id;
+   const lo=Math.min(a.id,b.id),hi=Math.max(a.id,b.id);
+   const key=hi<67108864?hi*(hi-1)/2+lo:lo+':'+hi;
    current.add(key);
    if(previous&&!previous.has(key)){
     const o=a.o,p=b.o;
@@ -779,6 +904,12 @@ function collisionLevel(geo,relative,limit){
 function scheduleModal(v,source,relative,limit,now,t){
  const {modes,pan,geo}=modalSpectrum(source);
  const level=collisionLevel(geo,relative,limit);
+ v.source=source;v.colourPitch=colourFeatures(source).pitch;v.followRatio=1;v.start=t;
+ v.pitchSpan=.25*Math.log(audioSettings.high/audioSettings.low);
+ v.minRatio=audioSettings.low/modes[0].frequency;
+ v.maxRatio=Math.min(audioSettings.high/modes[0].frequency,ac.sampleRate*.439/Math.max(...modes.map(m=>m.frequency)));
+ v.followModes=modes;
+ v.end=t+Math.max(...modes.map(m=>m.decay));
  if(modalReady&&v.id!==undefined){
   const tail=Math.max(.03,...modes.map(m=>m.decay));
   modalNode.port.postMessage({type:'strike',id:v.id,start:Math.round(t*ac.sampleRate),pan,attack:.002+.002*(1-geo.size),modes:modes.map(m=>({frequency:m.frequency,decay:m.decay,peak:level*m.weight}))});
@@ -818,7 +949,7 @@ function playEncounter(sources,relative){
  // Reserve the entire event before scheduling: never play half a collision.
  const missing=Math.max(0,sources.length-available.length);
  if(encounterPool.length+missing>limit&&missing>0)return false;
- for(let i=0;i<missing;i++){const v=makeVoice(masterBus);encounterPool.push(v);available.push(v);}
+ for(let i=0;i<missing;i++){const v=makeVoice(synthBus);encounterPool.push(v);available.push(v);}
  eventTokens--;
  const t=now+(modalReady?.025:.008);
  for(let i=0;i<sources.length;i++)scheduleModal(available[i],sources[i],relative,limit,now,t);
