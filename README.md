@@ -4,7 +4,7 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The welcome screen displays the original Fish Tank logo. Press **Start** to begin the animation with the main controls visible and sound enabled. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. Reopen Help at any time using the Help button. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
@@ -45,6 +45,6 @@ On small screens and supported touch devices, the controls automatically switch 
 
 ## Reconstruction
 
-The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered 640 × 480 reference overlay. The controls keep their compact size on larger windows and shrink only when necessary. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival.
+The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered 640 × 480 reference overlay. The controls keep their compact size on larger windows and shrink only when necessary. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival. Its three geometric examples are manually traced SVG reconstructions of the original compressed 425 × 112 JPEG banner; the original lettering is retained.
 
 The motion engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. The application runs natively in the browser without Shockwave emulation.
