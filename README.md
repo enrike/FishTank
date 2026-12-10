@@ -4,12 +4,12 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. The screen contains the original artwork, the original Start bitmap button, and a short historical note. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. The screen contains the original artwork, the original Start bitmap button, and a short historical note. On narrow portrait screens the original lettering sits above the three thumbnails in a compact centered layout. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
 - **Dominant Color:** choose the base colour of the animated polygons.
-- **Background Color:** choose the canvas background and stereo reverberation. HSL luminosity controls nominal RT60 (0.6–3.5 s), saturation controls the equal-power wet mix (45–80%), and hue controls the low-pass damping (1.2–9.6 kHz at full saturation; neutral colours use 4.5 kHz). The room changes smoothly in real time. Background and dominant colours are randomized at startup and on every Random press; Reset restores the default white background.
+- **Background Color:** choose the canvas background and stereo reverberation. HSL luminosity controls nominal RT60 (0.6–3.5 s), saturation controls the equal-power wet mix (45–80%), and hue controls the low-pass damping (1.2–9.6 kHz at full saturation; neutral colours use 4.5 kHz). The room changes smoothly in real time. Background and dominant colours are randomized at startup and on every Random press;
 - **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
 - **Change Rate:** adjust the rate of colour changes.
 - **Size Range / Num of objects:** control polygon size and population (up to 1,000 objects).
@@ -20,7 +20,6 @@ Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
 - **Pulses:** enabled by default; show a pair of expanding, fading polygon outlines matching each object's shape at impact at each new polygon collision, independently of audio. The outlines share the longest modal decay of each object, even when sound is disabled. Longer decays produce slower expansion and fading. Outlines follow their source objects and rotate with them. Movement Speed scales pulse progress live. Visual pulses follow the acoustic decay up to a maximum of three seconds of active animation time, even at very low movement speeds. Acoustic tails retain their independent duration if speed changes. They do not accumulate as trails.
 - **Random:** randomize all visual and audio parameter values, colours, toggles and movement directions except Volume, which remains unchanged. The full object count range is reachable, with a bias toward lighter scenes. The sound on/off and pause states are preserved.
-- **Reset:** restore visual defaults.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation. Press **F** or the **Full** bitmap button to enter or exit fullscreen when supported by the browser.
 
