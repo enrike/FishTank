@@ -177,12 +177,24 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #volumeControl{position:relative;inset:auto;width:auto}
  #audioPanel{bottom:auto}
 }
-#controls{grid-template-columns:148px minmax(0,1fr) 57px}
-#controls .actions #audioEnable{width:55px}
-#controls .actions #audioEnable .art{width:55px;max-width:55px;height:12px}
+/* Preserve the native pixel proportions of the original bitmap buttons.
+   Do not allow flex/grid sizing or a max-width rule to compress their height. */
+#controls{grid-template-columns:148px minmax(0,1fr) 66px}
+#controls .actions button:not(.mobile-only),#audioPanel .actions button{
+ display:grid;place-items:center;flex:none;width:41px;height:12px;min-width:41px;min-height:12px;max-width:none;max-height:none;overflow:visible;
+}
+#controls .actions button .art,#audioPanel .actions button .art{
+ display:block;flex:none;align-self:center;justify-self:center;width:41px;height:12px;min-width:41px;min-height:12px;max-width:none;max-height:none;aspect-ratio:41/12;object-fit:contain;image-rendering:pixelated;
+}
+#controls .actions #helpBtn .art{width:21px;height:10px;min-width:21px;min-height:10px;aspect-ratio:21/10}
+#controls .actions #audioEnable{width:64px;min-width:64px}
+#controls .actions #audioEnable .art{width:64px;height:12px;min-width:64px;min-height:12px;aspect-ratio:64/12}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
- #controls .actions #audioEnable{width:auto;min-width:110px}
- #controls .actions #audioEnable .art{width:110px;max-width:100%;height:auto}
+ #controls .actions button:not(.mobile-only),#audioPanel .actions button{flex:1 0 auto;width:auto;height:44px;min-width:82px;min-height:44px}
+ #controls .actions button .art,#audioPanel .actions button .art{width:82px;height:24px;min-width:82px;min-height:24px}
+ #controls .actions #helpBtn .art{width:42px;height:20px;min-width:42px;min-height:20px}
+ #controls .actions #audioEnable{width:auto;min-width:128px}
+ #controls .actions #audioEnable .art{width:128px;height:24px;min-width:128px;min-height:24px}
 }
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
@@ -331,7 +343,7 @@ function fit(){
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
 let ac=null,masterBus=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
-Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAAMCAIAAABJBLJ/AAAAh0lEQVR4nO1U0QqAMAi06Fvzm9rX9iCI6O0YDBZRx4hNTz1ulcgbsInIdZ1Py2BQbfuaMZMdVqicB1Cp2nyliB8jOT5TirgIe/ZKjlqcXtMYqdlKs008EnIthFOylzaA2wDRUz/+aRJm9jKyiXNOGFQwCXDjvjeJ5i6MxFQCScGeHP//8mu4AfWOaNG+dTLmAAAAAElFTkSuQmCC","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAAMCAIAAABJBLJ/AAAAmklEQVR4nOVUQQ6AMAirxrdub8LXeiCpBMbkoDHGHszWVSxSBb6ABYBIe9vGDL3v66PV60ondsyDLovofRdpIo22IrNZNdeaATLcMhu65hUmNm4bPdmaFhNms0+NLWanUWZ9Ixn3sE/XWGTAiesNMR+XyNwXv0iV6XwzBnbilTdHQcXBjTgnTorduAzZCGZGJ0fDmkX8/n/5OxyxeIRLgPTjMQAAAABJRU5ErkJggg==","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
+Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAMCAIAAABdkSyeAAAAmElEQVR4nN1UQQ6AIAxzxre6N7HP4oFkga0QjETBHow2a8dmlWKM2+sgolF99yEuH+KALBHpva7Kk2aR6VGvDXln05pVMQD0DeH0vpAUYX8IEdZiKGcW37fm762KAYwyuXtfQyb+Idlo2q8CEcqVRjAh8Deg52aWyWf4418oT56u3yQy8ZCEgIFuFPS/drpVPRuYZfkILY8LMGBo+gOeFOwAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAMCAIAAABdkSyeAAAArElEQVR4nNWTUQ6EMAhEGdOzLmeSy3Y/SBALrRs1q50Pk74CMi1FrZX+JQC//w4AEfn4SIio3NfenYpWe+YRLaqMR9jU0qV9B+kUzq9X/5CYit9b10+sm0IRjk2IsAWn6czS+OnVNz4mpCOkG8wS6zZQ+UXol70A4xYficLiM9Ogl2v3iL3dWTwsTzdwVdsN+HG042/mWHkKU6XPYBBw4tpxLu0lYpbpR2h6fQEnAX3zv0YB1QAAAABJRU5ErkJggg==","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
 function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_on':'audio_off',audioEnabled?'Sound on':'Sound off'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));b.title=audioEnabled?'Sound on — click to mute':'Sound off — click to enable';}
 updateAudioButton();
