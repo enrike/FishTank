@@ -208,20 +208,21 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 #help{display:grid;grid-template-rows:minmax(min-content,1fr) auto minmax(min-content,1fr);align-content:stretch;justify-items:center;align-items:center;gap:40px;padding:24px 16px;overflow:auto}
 #help[hidden]{display:none}
 #helpArt{grid-row:1;align-self:end}
-#help #start{grid-row:2;display:grid;place-items:center;flex:none;width:38px;height:12px;min-width:38px;min-height:12px;max-width:none;max-height:none;line-height:0;padding:0;border:0;background:transparent;overflow:visible}
+#help #start{grid-row:3;align-self:start;margin-top:12px;display:grid;place-items:center;flex:none;width:38px;height:12px;min-width:38px;min-height:12px;max-width:none;max-height:none;line-height:0;padding:0;border:0;background:transparent;overflow:visible}
 #help #start .art{display:block;width:38px;height:12px;min-width:38px;min-height:12px;max-width:none;max-height:none;aspect-ratio:38/12;object-fit:contain;image-rendering:pixelated}
 #help #start:hover{opacity:.7}
 #help #start[hidden]{display:none}
-#help #history{grid-row:3;align-self:start;margin:12px 0 0}
+#help #history{grid-row:2;align-self:center;margin:0}
 #panel #title{width:114px;height:15px;aspect-ratio:114/15;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #help{gap:28px;padding:20px 16px}
  #help #start{width:76px;height:44px;min-width:76px;min-height:44px}
  #help #start .art{width:76px;height:24px;min-width:76px;min-height:24px}
- #help #history{margin-top:8px}
+ #help #start{margin-top:8px}
 }
 #controls::before{inset:-34px 0 0}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
+@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(4,12px);row-gap:2px}}
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
 <image id="helpOriginal" x="0" y="0" width="425" height="112"/>
 <!-- The 2001 thumbnails traced as vector shapes from the original 425 × 112 JPEG. -->
 <svg x="114" y="0" width="81" height="74" viewBox="0 0 81 74" overflow="hidden">
@@ -302,7 +303,7 @@ const shape=new Path2D(); vertices.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.
 function transparentArt(im,src){const raw=new Image();raw.onload=()=>{const cv=document.createElement('canvas');cv.width=raw.naturalWidth;cv.height=raw.naturalHeight;const g=cv.getContext('2d');g.drawImage(raw,0,0);const data=g.getImageData(0,0,cv.width,cv.height);for(let i=0;i<data.data.length;i+=4){const p=data.data;const a=255-Math.min(p[i],p[i+1],p[i+2]);if(a===0){p[i+3]=0;continue}for(let k=0;k<3;k++)p[i+k]=Math.round(255-(255-p[i+k])*255/a);p[i+3]=Math.round(p[i+3]*a/255)}g.putImageData(data,0,0);im.src=cv.toDataURL('image/png')};raw.src=src}
 function art(id,alt){const im=new Image();im.alt=alt||'';im.className='art';transparentArt(im,assets[id]);return im}
 transparentArt($('title'),assets[12121]);$('helpOriginal').setAttribute('href',assets.example);
-$('start').append(art(27192,'Start'));$('reset').append(art(27303,'reset'));$('savePNG').append(art('pngButton','PNG'));
+$('start').append(art(27192,'Start'));assets.randomButton='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAc0lEQVR4nMWS0Q6AIAhFua1vlW+Cn7UHWmM1yVLHeXDuehFQUGulGQD4etU2JfE/ztwAbLXNJXqlx/Ma5Z2ZgIhECrOKlJbJTr1nXGHWPaiLWcebC2jmvtW7InfmnDf7ti+Jg58erwQDZKDHtAJmzXzzTA40Mz22flJC0QAAAABJRU5ErkJggg==';$('randomize').append(art('randomButton','Random'));$('reset').append(art(27303,'reset'));$('savePNG').append(art('pngButton','PNG'));
 document.documentElement.style.setProperty('--track',`url(${assets[9213]})`);document.documentElement.style.setProperty('--thumb',`url(${assets[27354]})`);
 const specs=[['rotation','Rotation Speed',0,20],['change','Change Rate',0,100],['opacity','Transparency',0.01,100],['orbit','Orbit',0,20],['size','Size Range',7,80],['num','Num of objects',1,1000]];
 // Gravity is a separate control, compactly placed above the control strip.
@@ -489,6 +490,35 @@ audioRange('encounterVoices','Polyphony',2,256,2);
 audioRange('eventRate','Event rate',1,500,1,'/s');
 audioRange('modes','Resonant partials',2,12,1);
 const volumeControl=audioRange('master','Volume',0,100,1,'%',$('sliders'));volumeControl.id='volumeControl';
+function randomizeRange(input){
+ const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;
+ const steps=Math.round((max-min)/step);
+ // Keep the entire object-count range reachable, favouring lighter scenes.
+ const u=input.id==='num'?Math.pow(Math.random(),2):Math.random();
+ input.value=String(Number((min+Math.floor(u*(steps+1))*step).toFixed(6)));
+ input.dispatchEvent(new Event('input'));
+}
+function randomizeSituation(){
+ for(const input of document.querySelectorAll('#sliders input[type="range"],#audioGrid input[type="range"]')){
+  if(input.id==='audio-low'||input.id==='audio-high')continue;
+  randomizeRange(input);
+ }
+ // Choose a valid pair together before running the shared range handlers.
+ const low=$('audio-low'),high=$('audio-high'),n=Number(high.max);
+ const a=Math.floor(Math.random()*n),b=a+1+Math.floor(Math.random()*(n-a));
+ low.value=String(a);high.value=String(b);
+ low.dispatchEvent(new Event('input'));high.dispatchEvent(new Event('input'));
+ const randomHex=()=> '#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0');
+ s.dominant=randomHex();s.background=randomHex();
+ for(const key of ['trails','stroke','pulses'])s[key]=Math.random()<.5;
+ s.spin=Math.random()<.5?-1:1;s.orbital=Math.random()<.5?-1:1;
+ for(const [key,direction] of [['rotation',s.spin],['orbit',s.orbital]]){
+  const icon=$(key).parentElement.querySelector('.dir img');
+  if(icon)icon.style.transform='scaleX('+direction+')';
+ }
+ syncDrawingToggles();colors();newSituation();draw();
+}
+$('randomize').onclick=randomizeSituation;
 function showAudio(open){$('audioPanel').hidden=!open;if(open)showPanel();}
 $('audioClose').onclick=()=>showAudio(false);
 function audioActive(){return audioEnabled&&ac&&ac.state==='running'&&!paused&&!document.hidden;}
