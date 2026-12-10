@@ -2,14 +2,9 @@
 
 An interactive generative graphics application originally developed in Macromedia Director in 2001, reconstructed from its Shockwave `.dcr` file for modern browsers using HTML5 Canvas and vanilla JavaScript.
 
-## Editions
-
-- [Visual edition](index.html)
-- [Sound edition](audio/index.html) — experimental modal collision synthesis.
-
 ## Getting started
 
-Download [index.html](index.html) and open it in a web browser. The animation starts automatically with the controls visible. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The animation starts automatically with the controls visible. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
@@ -17,16 +12,32 @@ Download [index.html](index.html) and open it in a web browser. The animation st
 - **Background Color:** independently choose the canvas background.
 - **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
 - **Change Rate:** adjust the rate of colour changes.
-- **Random Size / Num of objects:** control polygon size and population (up to 1,000 objects).
+- **Size Range / Num of objects:** control polygon size and population (up to 1,000 objects).
 - **Gravity:** adjust attraction between objects.
 - **Movement Speed:** adjust translation speed from 0% (no translation) to 200% (twice the original speed), independently of rotation and colour changes.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
+- **Trail Duration:** when Trails is on, fade accumulated marks toward the background colour over 1–20 seconds (5 s by default), or select ∞ at the far right to preserve trails indefinitely. The duration corresponds to an exponential fade to approximately 1% of the original contrast. Changing the slider does not clear the canvas.
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
+- **Pulses:** enabled by default; show a pair of expanding, fading polygon outlines matching each object's shape at impact at each new polygon collision, independently of audio. The outlines share the longest modal decay of each object, even when sound is disabled. Longer decays produce slower expansion and fading. Outlines follow their source objects and rotate with them. Movement Speed scales pulse progress live. Visual pulses follow the acoustic decay up to a maximum of three seconds of active animation time, even at very low movement speeds. Acoustic tails retain their independent duration if speed changes. They do not accumulate as trails.
 - **Reset / Help:** restore defaults or view the original help.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
 
-- **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails but excluding interface controls.
+- **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails and visible pulses but excluding interface controls.
+
+## Sound engine
+
+The advanced **Sound** panel is hidden by default. Press **S** four times consecutively (within 1.5 seconds between presses) to show or hide it. Sound is enabled by default where browser autoplay permits it. The main panel contains the Sound on/off bitmap button (showing the current sound state) and Volume slider. Otherwise sound begins on the first interaction or when **On** is pressed. No samples, audio files or external dependencies are used.
+
+- **Collision:** each new polygon contact excites two independent resonant spectra, one per object. Sustained overlaps do not retrigger. Collisions are the only sound trigger.
+- **Geometry and colour:** base frequency combines logarithmic polygon size (75% of the logarithmic pitch position) and RGB colour (25%). Larger objects tend to sound lower; red tones lower the pitch and blue tones raise it, with a smaller brightness contribution. Larger polygons have a higher excitation amplitude, with an approximately 2.5 dB gain difference between the smallest and largest supported sizes at equal impact speed. Edge lengths, compactness, skew and RGB shape partial ratios, spectral weights and damping. Relative impact speed also determines excitation and horizontal position determines stereo pan.
+- **Resonant partials:** the Resonant partials slider sets the maximum number of independently damped sinusoidal modes (2–12, maximum 8 by default). Each object's luminance determines the actual count between two and that maximum; modes above the anti-aliasing cutoff are omitted. This is an original designed spectrum, not a physical membrane simulation.
+- **Frequency:** one logarithmic range slider with two handles sets the minimum and maximum base frequencies (30–8,000 Hz, full range by default).
+- **Harmonicity / Decay:** interpolate between inharmonic and harmonic ratios (Harmonicity defaults to 0) and control overall resonance duration (Decay defaults to 5 s). The acoustic decay is inversely proportional to Movement Speed, with a minimum effective speed of 10%. Resonance times are scaled to one quarter of the previous range, with a maximum tail of 5 seconds. The pitch is unaffected. Existing sounds retain their decay at impact.
+- **Polyphony / Event rate / Density:** limit simultaneous object voices (2–256, default 256), events per second (1–500, default 250) and event probability (Density defaults to 100%). The rate limiter allows short bursts of up to approximately one tenth of the configured events per second. Collision candidates are randomly selected rather than prioritised from left to right. Where supported, a stereo AudioWorklet processes damped sinusoidal resonances in a single DSP node. The effective budget is at most 1,536 simultaneous partials; if the worklet is unavailable, the native Web Audio fallback is capped at 96 voices and 768 partials. Chromium-based browsers opening a local HTML file use the native fallback for compatibility; on localhost or HTTPS, the DSP is attempted and automatically falls back if initialization or processing fails. Idle banks are reclaimed after two seconds. High settings remain experimental and may overload slower devices. A collision requires two free voices and is skipped if both are not available.
+- **Volume:** overall level (80% by default); compression and soft peak saturation protect the output. Off silences the audio without stopping the graphics.
+
+Pausing the animation also fades out the sound. To try the DSP in Chrome from a local Git checkout, run `python3 -m http.server 8000` and open `http://localhost:8000`. Collision testing uses the visible polygon geometry at each simulation step and does not change the visual motion.
 
 ## Mobile devices
 
