@@ -179,7 +179,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 }
 /* Preserve the native pixel proportions of the original bitmap buttons.
    Do not allow flex/grid sizing or a max-width rule to compress their height. */
-#controls{grid-template-columns:148px minmax(0,1fr) 66px}
+#controls{grid-template-columns:148px minmax(0,1fr) 43px}
 #controls .actions button:not(.mobile-only),#audioPanel .actions button{
  display:grid;place-items:center;flex:none;width:41px;height:12px;min-width:41px;min-height:12px;max-width:none;max-height:none;overflow:visible;
 }
@@ -187,14 +187,10 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  display:block;flex:none;align-self:center;justify-self:center;width:41px;height:12px;min-width:41px;min-height:12px;max-width:none;max-height:none;aspect-ratio:41/12;object-fit:contain;image-rendering:pixelated;
 }
 #controls .actions #helpBtn .art{width:21px;height:10px;min-width:21px;min-height:10px;aspect-ratio:21/10}
-#controls .actions #audioEnable{width:64px;min-width:64px}
-#controls .actions #audioEnable .art{width:64px;height:12px;min-width:64px;min-height:12px;aspect-ratio:64/12}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #controls .actions button:not(.mobile-only),#audioPanel .actions button{flex:1 0 auto;width:auto;height:44px;min-width:82px;min-height:44px}
  #controls .actions button .art,#audioPanel .actions button .art{width:82px;height:24px;min-width:82px;min-height:24px}
  #controls .actions #helpBtn .art{width:42px;height:20px;min-width:42px;min-height:20px}
- #controls .actions #audioEnable{width:auto;min-width:128px}
- #controls .actions #audioEnable .art{width:128px;height:24px;min-width:128px;min-height:24px}
 }
 /* Desktop controls are now drawn at their actual size, with no ancestor
    transforms or reciprocal scales. Mobile retains its existing layout. */
@@ -367,9 +363,9 @@ function fit(){
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
 let ac=null,masterBus=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
-Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAMCAIAAABdkSyeAAAAmElEQVR4nN1UQQ6AIAxzxre6N7HP4oFkga0QjETBHow2a8dmlWKM2+sgolF99yEuH+KALBHpva7Kk2aR6VGvDXln05pVMQD0DeH0vpAUYX8IEdZiKGcW37fm762KAYwyuXtfQyb+Idlo2q8CEcqVRjAh8Deg52aWyWf4418oT56u3yQy8ZCEgIFuFPS/drpVPRuYZfkILY8LMGBo+gOeFOwAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAMCAIAAABdkSyeAAAArElEQVR4nNWTUQ6EMAhEGdOzLmeSy3Y/SBALrRs1q50Pk74CMi1FrZX+JQC//w4AEfn4SIio3NfenYpWe+YRLaqMR9jU0qV9B+kUzq9X/5CYit9b10+sm0IRjk2IsAWn6czS+OnVNz4mpCOkG8wS6zZQ+UXol70A4xYficLiM9Ogl2v3iL3dWTwsTzdwVdsN+HG042/mWHkKU6XPYBBw4tpxLu0lYpbpR2h6fQEnAX3zv0YB1QAAAABJRU5ErkJggg==","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
+Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAhklEQVR4nM2S0Q6AIAhFu81vlW/Sn7UHNsauWCtbdh6c6QkYgtbaNgeAZ0H2ycQzxLkB6Gobf06OmV6jk5A0ugZQSraNabUKOSJVTSvFPqlczk2qYuF8XE3jtf5HdS41jZxGRc0QJuv536y9CPXfc6/n/snDOSgl01ic9J/H8jNE6sr3XskBsK84tKBp7TMAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAjElEQVR4nMVSQQ7AIAgri2+VN8Fn3YGkIeiWHbbZGGNrAYPIGANvQ0SepD1eL/wcBwARIY8zd14VpehXsdlWFAAtiLvOKcx6KUPFrFMvsWZd1cPJcNKccNHz8GV3VnLe7LlXVJ2LYptrf4H5Tdg/az8j2o7oeUxH8GVzbrCMLWKm2VaH8Deo+s7/3okTl+BCXWLtjxoAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
-function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_on':'audio_off',audioEnabled?'Sound on':'Sound off'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));b.title=audioEnabled?'Sound on — click to mute':'Sound off — click to enable';}
+function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_on':'audio_off',audioEnabled?'Mute':'Unmute'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));b.title=audioEnabled?'Sound on — click to mute':'Sound off — click to enable';}
 updateAudioButton();
 let collisionContacts=null;
 const collisionIds=new WeakMap();let nextCollisionId=1;
@@ -569,12 +565,24 @@ function colourFeatures(o){
  const pitch=.75*(.5+.5*(blue-red))+.25*brightness;
  return {red,green,blue,brightness,pitch};
 }
+// A virtual listener is placed at the centre of the screen. The Doppler
+// shift is sampled at impact, like the other resonator properties.
+function dopplerRatio(o){
+ const vx=o.vx*s.movement/100,vy=o.vy*s.movement/100;
+ const speed=Math.hypot(vx,vy);
+ if(speed<=2.5)return 1;
+ const dx=W/2-o.x,dy=H/2-o.y,d=Math.hypot(dx,dy);
+ if(d<1)return 1;
+ const radial=(vx*dx+vy*dy)/d;
+ const strength=clamp((speed-2.5)/4,0,1);
+ return 1/(1-clamp(radial/120*strength,-.04,.04));
+}
 function colourSound(o){
  const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
  const geo=soundGeometry(o);
  const sizePitch=1-clamp(Math.log(geo.scale/.175)/Math.log(2/.175),0,1);
  const pitch=.75*sizePitch+.25*colourFeatures(o).pitch;
- const f=low*Math.pow(high/low,pitch);
+ const f=clamp(low*Math.pow(high/low,pitch)*dopplerRatio(o),low,high);
  return [f,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
 function updateAudio(t){
