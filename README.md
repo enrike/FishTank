@@ -16,24 +16,26 @@ Download [index.html](index.html) and open it in a web browser. The animation st
 - **Gravity:** adjust attraction between objects.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
+- **Pulses:** optionally show a pair of expanding, fading rings at each new polygon collision, independently of audio. The rings do not accumulate as trails.
 - **Reset / Help:** restore defaults or view the original help.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
 
-- **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails but excluding interface controls.
+- **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails and visible pulses but excluding interface controls.
 
 ## Experimental sound engine (audio branch)
 
-Open **Sound** and click **Enable sound** to activate modal synthesis. Sound is off by default. No samples, audio files or external dependencies are used.
+Open **Sound** and click **On** to activate modal synthesis. Sound is off by default. No samples, audio files or external dependencies are used.
 
-- **Collision:** each new polygon contact excites two independent resonant spectra, one per object. Sustained overlaps do not retrigger. Neighbour and proximity triggers remain available.
+- **Collision:** each new polygon contact excites two independent resonant spectra, one per object. Sustained overlaps do not retrigger. Collisions are the only sound trigger.
 - **Geometry and colour:** size, edge lengths, compactness, skew and RGB determine the partial frequencies, amplitudes and damping. Relative impact speed determines excitation and horizontal position determines stereo pan.
 - **Resonant partials:** 2–12 independently damped sinusoidal modes per object (8 by default). This is an original designed spectrum, not a physical membrane simulation.
+- **Frequency:** one logarithmic range slider with two handles sets the minimum and maximum base frequencies (30–8,000 Hz).
 - **Harmonicity / Decay:** interpolate between inharmonic and harmonic ratios and control overall resonance duration.
-- **Polyphony / Event rate / Density:** limit simultaneous object voices (2–256, default 96), events per second (1–500, default 100) and event probability. The rate limiter allows short bursts of up to approximately one tenth of the configured events per second. Collision candidates are randomly selected rather than prioritised from left to right. Where supported, a stereo AudioWorklet processes damped sinusoidal resonances in a single DSP node. The effective budget is at most 1,536 simultaneous partials; if the worklet is unavailable, the native Web Audio fallback is capped at 96 voices and 768 partials. Idle banks are reclaimed after two seconds. High settings remain experimental and may overload slower devices. A collision requires two free voices and is skipped if both are not available.
-- **Master:** overall level; compression and soft peak saturation protect the output. Mute silences the audio without stopping the graphics.
+- **Polyphony / Event rate / Density:** limit simultaneous object voices (2–256, default 96), events per second (1–500, default 100) and event probability. The rate limiter allows short bursts of up to approximately one tenth of the configured events per second. Collision candidates are randomly selected rather than prioritised from left to right. Where supported, a stereo AudioWorklet processes damped sinusoidal resonances in a single DSP node. The effective budget is at most 1,536 simultaneous partials; if the worklet is unavailable, the native Web Audio fallback is capped at 96 voices and 768 partials. Chromium-based browsers opening a local HTML file use the native fallback for compatibility; on localhost or HTTPS, the DSP is attempted and automatically falls back if initialization or processing fails. Idle banks are reclaimed after two seconds. High settings remain experimental and may overload slower devices. A collision requires two free voices and is skipped if both are not available.
+- **Master:** overall level; compression and soft peak saturation protect the output. Off silences the audio without stopping the graphics.
 
-Pausing the animation also fades out the sound. Collision testing uses the visible polygon geometry at each simulation step and does not change the visual motion.
+Pausing the animation also fades out the sound. To try the DSP in Chrome from a local Git checkout, run `python3 -m http.server 8000` and open `http://localhost:8000`. Collision testing uses the visible polygon geometry at each simulation step and does not change the visual motion.
 
 ## Mobile devices
 
