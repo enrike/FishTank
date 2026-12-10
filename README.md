@@ -2,6 +2,11 @@
 
 An interactive generative graphics application originally developed in Macromedia Director in 2001, reconstructed from its Shockwave `.dcr` file for modern browsers using HTML5 Canvas and vanilla JavaScript.
 
+## Editions
+
+- [Visual edition](index.html)
+- [Sound edition](audio/index.html) — experimental modal collision synthesis.
+
 ## Getting started
 
 Download [index.html](index.html) and open it in a web browser. The animation starts automatically with the controls visible. No installation, server, plugins, external libraries or internet connection are required.
