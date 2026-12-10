@@ -168,7 +168,20 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 #trailDurationControl{position:absolute;bottom:78px;left:447px;width:133px;background:transparent;padding:0}
 .shortcut-hint{left:7px;right:auto}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){#trailDurationControl{position:relative;inset:auto;width:auto}}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="soundBtn" aria-controls="audioPanel" aria-expanded="true" aria-label="Sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls"><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioEnable" aria-pressed="false" aria-label="Enable sound"></button><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
+#volumeControl{position:absolute;bottom:78px;left:7px;width:144px;background:transparent;padding:0}
+.shortcut-hint{bottom:109px}
+#controls::before{inset:-48px 0 0}
+#audioPanel{bottom:150px}
+#controls .actions #audioEnable{height:24px;display:grid;grid-template-rows:10px 12px;gap:1px}
+#controls .actions #audioEnable::before{content:'Sound';font:8px/10px Verdana,Arial,sans-serif;color:var(--ink)}
+#controls .actions{gap:2px}
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){
+ #volumeControl{position:relative;inset:auto;width:auto}
+ #audioPanel{bottom:auto}
+ #controls .actions #audioEnable{height:auto;min-height:44px;grid-template-rows:auto auto}
+ #controls .actions #audioEnable::before{font:12px/14px Verdana,Arial,sans-serif}
+}
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
@@ -233,10 +246,19 @@ $('stage').addEventListener('pointerdown',e=>{
  if(!$('help').hidden||$('controls').contains(e.target)||$('audioPanel').contains(e.target))return;
  toggleControls();
 });
+let soundKeyCount=0,lastSoundKey=-Infinity;
+function soundShortcut(key,time){
+ if(key.toLowerCase()!=='s'){soundKeyCount=0;return false;}
+ if(time-lastSoundKey>1500)soundKeyCount=0;
+ lastSoundKey=time;
+ if(++soundKeyCount===4){soundKeyCount=0;showAudio($('audioPanel').hidden);}
+ return true;
+}
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
- if(!$('help').hidden)return;
+ if(!$('help').hidden){soundKeyCount=0;return;}
+ if(!e.target.isContentEditable&&!(e.target instanceof HTMLInputElement&& !['range','checkbox','color','button'].includes(e.target.type))&&soundShortcut(e.key,performance.now())){e.preventDefault();return;}
  if(e.key.toLowerCase()==='c'||e.key==='Escape'){e.preventDefault();toggleControls();return;}
  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement||e.target instanceof HTMLSelectElement)return;
  if(e.key==='Enter'){e.preventDefault();togglePause();}
@@ -307,23 +329,22 @@ const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,
 let ac=null,masterBus=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAWklEQVR4nOVSMQoAIQxL5N56vkk/mxsK4uBgUchwmdoSGkhCSTChuIQBPCk2yTGHYSQljbvRxRwIoLV3h1prn5mxLo+b35x5/1U70fNId14PtRNduwtz15z4AO+BIqtUYmLZAAAAAElFTkSuQmCC","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAaElEQVR4nOWTUQrAIAxD07Gz2jPVy3YfhVFUqtscDvb+GkJioZKq4i5EBMAn1ErA/qS46KiVTsKI27YxzD+ifBoCIJICB3P2hnMs9KYSx26XXzuPv3b3/5hIYs5+nNXdv7WXWHxrKzkAR3Ixp+Grn5gAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
-$('soundBtn').append(art('audio_sound','sound'));
 $('audioClose').append(art('audio_close','close'));
-function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_off':'audio_on',audioEnabled?'off':'on'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));}
+function updateAudioButton(){const b=$('audioEnable');b.replaceChildren(art(audioEnabled?'audio_off':'audio_on',audioEnabled?'off':'on'));b.setAttribute('aria-label',audioEnabled?'Mute sound':'Enable sound');b.setAttribute('aria-pressed',String(audioEnabled));b.title=audioEnabled?'Sound on — click to mute':'Sound off — click to enable';}
 updateAudioButton();
 let collisionContacts=null;
 const collisionIds=new WeakMap();let nextCollisionId=1;
 function collisionId(o){if(!collisionIds.has(o))collisionIds.set(o,nextCollisionId++);return collisionIds.get(o);}
 function resetContacts(){collisionContacts=null;}
 function encounterActive(){return audioActive()&&audioSettings.master>0;}
-function audioRange(key,label,min,max,step,suffix=''){
+function audioRange(key,label,min,max,step,suffix='',parent=ag){
  const el=document.createElement('div');el.className='param';
  const caption=document.createElement('label');caption.className='caption';caption.htmlFor='audio-'+key;caption.textContent=label;
  const val=document.createElement('span');val.className='value';caption.append(val);
  const input=document.createElement('input');input.type='range';input.className='range';input.id='audio-'+key;input.min=min;input.max=max;input.step=step;input.value=audioSettings[key];input.setAttribute('aria-label',label);
  const show=()=>{val.textContent=' '+audioSettings[key]+suffix;};
  input.addEventListener('input',()=>{const old=audioSettings[key];audioSettings[key]=Number(input.value);show();if(key==='master'&&(old===0||audioSettings[key]===0)&&!s.pulses)resetContacts();});
- el.append(caption,input);ag.append(el);show();
+ el.append(caption,input);parent.append(el);show();return el;
 }
 function frequencyRange(){
  const el=document.createElement('div');el.className='param';
@@ -364,9 +385,8 @@ audioRange('density','Density',0,100,1,'%');
 audioRange('encounterVoices','Polyphony',2,256,2);
 audioRange('eventRate','Event rate',1,500,1,'/s');
 audioRange('modes','Resonant partials',2,12,1);
-audioRange('master','Master',0,100,1,'%');
-function showAudio(open){$('audioPanel').hidden=!open;$('soundBtn').setAttribute('aria-expanded',String(open));}
-$('soundBtn').onclick=()=>showAudio($('audioPanel').hidden);
+const volumeControl=audioRange('master','Volume',0,100,1,'%',$('sliders'));volumeControl.id='volumeControl';
+function showAudio(open){$('audioPanel').hidden=!open;if(open)showPanel();}
 $('audioClose').onclick=()=>showAudio(false);
 function audioActive(){return audioEnabled&&ac&&ac.state==='running'&&!paused&&!document.hidden;}
 function smooth(p,value,t,tc=.04){p.setTargetAtTime(value,t,tc);}
@@ -663,6 +683,6 @@ document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(ma
 
 window.addEventListener('resize',fit);fit();s.dominant='#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0');colors();syncDrawingToggles();newSituation();draw();
 window.addEventListener('pageshow',syncDrawingToggles);
-showAudio(true);armAutoSound();
+showAudio(false);armAutoSound();
 requestAnimationFrame(frame);
 </script></body></html>
