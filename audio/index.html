@@ -491,11 +491,19 @@ function soundGeometry(o){
  const result={scale:o.scale,skew:o.skew,flip:o.flip,area,perimeter,compactness,size,edges:edges.map(e=>e/perimeter)};
  shapeAudioCache.set(o,result);return result;
 }
-// Absolute polygon size determines pitch; colour shapes the resonant spectrum.
+// Colour is sampled at impact, independently of the object's size.
+function colourFeatures(o){
+ const [red,green,blue]=o.color.map(v=>clamp(v/255,0,1));
+ const brightness=.2126*red+.7152*green+.0722*blue;
+ // Warm red tones are lower, cool blue tones higher; green is intermediate.
+ const pitch=.75*(.5+.5*(blue-red))+.25*brightness;
+ return {red,green,blue,brightness,pitch};
+}
 function colourSound(o){
  const low=Math.min(audioSettings.low,audioSettings.high),high=Math.max(audioSettings.low,audioSettings.high);
  const geo=soundGeometry(o);
- const pitch=1-clamp(Math.log(geo.scale/.175)/Math.log(2/.175),0,1);
+ const sizePitch=1-clamp(Math.log(geo.scale/.175)/Math.log(2/.175),0,1);
+ const pitch=.75*sizePitch+.25*colourFeatures(o).pitch;
  const f=low*Math.pow(high/low,pitch);
  return [f,clamp(o.x/Math.max(W,1)*2-1,-1,1),geo];
 }
@@ -566,12 +574,13 @@ function resonanceDuration(o,geo=soundGeometry(o)){
 }
 function modalSpectrum(o){
  const [f,pan,geo]=colourSound(o);
- const red=clamp(o.color[0]/255,0,1),green=clamp(o.color[1]/255,0,1),blue=clamp(o.color[2]/255,0,1);
+ const {red,green,blue,brightness}=colourFeatures(o);
+ const modeCount=2+Math.round((audioSettings.modes-2)*brightness);
  const h=audioSettings.harmonicity/100;
  const ratios=[1,1.43,2.14,2.76,3.69,4.51,5.83,6.97,8.16,9.42,11.07,12.84];
  const modes=[];
  const duration=resonanceDuration(o,geo);
- for(let i=0;i<audioSettings.modes;i++){
+ for(let i=0;i<modeCount;i++){
   const edge=geo.edges[i%geo.edges.length];
   const deformation=(edge-.25)*1.8+o.skew*o.flip*.24;
   const irregular=i===0?1:ratios[i]*(1+deformation*(.65+.35*Math.sin(i*2.39))+(1-geo.compactness)*.12*i/11);
