@@ -170,7 +170,7 @@ Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
 Move sliders to set different situations
 Press PNG to save the current image.
-Open Sound to enable the modal synthesis engine. Each polygon collision excites two independent resonant spectra shaped by the objects' geometry and colour. Enable Pulses to display expanding rings at each new contact.
+Open Sound to enable the modal synthesis engine. Each polygon collision excites two independent resonant spectra shaped by the objects' geometry and colour. Enable Pulses to display expanding polygon outlines at each new contact.
 
 Let my know what do you think about FishTank at
  eh@ixi-software.net
@@ -246,7 +246,13 @@ function draw(){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.backgroun
 const pulseCanvas=$('pulseCanvas'),pulseCtx=pulseCanvas.getContext('2d');const rings=[];let pulseTime=0;
 function addPulse(o){
  if(rings.length>=256)rings.shift();
- rings.push({x:o.x,y:o.y,r:Math.max(4,o.scale*30),color:o.color.slice(),start:pulseTime});
+ const cos=Math.cos(o.angle),sin=Math.sin(o.angle);
+ const outline=vertices.map(([x,y])=>{
+  const u=o.scale*(o.flip*x+o.skew*y),v=o.scale*y;
+  return [cos*u-sin*v,sin*u+cos*v];
+ });
+ const radius=Math.max(1,...outline.map(([x,y])=>Math.hypot(x,y)));
+ rings.push({x:o.x,y:o.y,outline,radius,color:o.color.slice(),start:pulseTime});
 }
 function drawPulses(){
  pulseCtx.clearRect(0,0,W,H);
@@ -254,8 +260,13 @@ function drawPulses(){
  for(let i=rings.length-1;i>=0;i--){
   const p=rings[i],u=(pulseTime-p.start)/650;
   if(u>=1){rings.splice(i,1);continue;}
-  const radius=p.r+42*(1-Math.pow(1-Math.max(0,u),2));
-  pulseCtx.beginPath();pulseCtx.arc(p.x,p.y,radius,0,Math.PI*2);
+  const expansion=1+42*(1-Math.pow(1-Math.max(0,u),2))/p.radius;
+  pulseCtx.beginPath();
+  for(let j=0;j<p.outline.length;j++){
+   const [x,y]=p.outline[j],px=p.x+x*expansion,py=p.y+y*expansion;
+   if(j===0)pulseCtx.moveTo(px,py);else pulseCtx.lineTo(px,py);
+  }
+  pulseCtx.closePath();pulseCtx.lineJoin='miter';
   pulseCtx.globalAlpha=.6*(1-u);pulseCtx.lineWidth=1.5;
   pulseCtx.strokeStyle='rgb('+p.color.map(Math.round).join(',')+')';
   pulseCtx.stroke();
