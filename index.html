@@ -613,7 +613,7 @@ function randomizeColours(){
 }
 function randomizeSituation(){
  for(const input of document.querySelectorAll('#sliders input[type="range"],#audioGrid input[type="range"]')){
-  if(input.id==='audio-low'||input.id==='audio-high')continue;
+  if(input.id==='audio-low'||input.id==='audio-high'||input.id==='audio-master')continue;
   randomizeRange(input);
  }
  // Choose a valid pair together before running the shared range handlers.
