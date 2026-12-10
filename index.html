@@ -335,7 +335,7 @@ const specs=[['rotation','Rotation Speed',0,20],['change','Change Rate',0,100],[
 // Gravity is a separate control, compactly placed above the control strip.
 function slider(key,label,min,max,parent){let el=document.createElement('div');el.className='param';const caption=document.createElement('label');caption.className='caption';caption.htmlFor=key;caption.textContent=label;const val=document.createElement('span');val.className='value';caption.append(val);let input=document.createElement('input');input.type='range';input.className='range';input.id=key;input.min=min;input.max=max;input.step=key==='opacity'?'0.01':'1';input.value=s[key];input.setAttribute('aria-label',label);el.append(caption,input);parent.append(el);const show=()=>{const value=key==='trailDuration'?(s[key]===21?'∞':s[key]+' s'):s[key];val.textContent=' '+value;if(key==='trailDuration')input.setAttribute('aria-valuetext',s[key]===21?'Infinite':value);};input.addEventListener('input',()=>{s[key]=Number(input.value);show();if(key==='num')syncCount();if(key==='size')objects.forEach(o=>o.scale=scaleFor(o));if(!s.trails)dirty=true;});show();if(key==='rotation'||key==='orbit'){let b=document.createElement('button');b.className='dir';b.title='Reverse '+label;b.setAttribute('aria-label',b.title);const i=art(27262);b.append(i);b.onclick=()=>{let k=key==='rotation'?'spin':'orbital';s[k]*=-1;i.style.transform=`scaleX(${s[k]})`};el.append(b);}return el}
 for(const spec of specs)slider(...spec,$('sliders'));const grav=slider('gravity','Gravity',0,100,$('sliders'));grav.id='gravityControl';const movement=slider('movement','Movement Speed',0,200,$('sliders'));movement.id='movementControl';const trailDuration=slider('trailDuration','Trail Duration',1,21,$('sliders'));trailDuration.id='trailDurationControl';
-function colors(){ $('dom').value=s.dominant;$('bg').value=s.background;const [r,g,b]=rgb(s.background);panel.classList.toggle('dark',.2126*r+.7152*g+.0722*b<135);}
+function colors(){ $('dom').value=s.dominant;$('bg').value=s.background;const [r,g,b]=rgb(s.background);panel.classList.toggle('dark',.2126*r+.7152*g+.0722*b<135);if(ac&&reverb)updateReverb(ac.currentTime);}
 $('dom').addEventListener('input',e=>{s.dominant=e.target.value;objects.forEach(o=>{o.color=randomColor();o.target=randomColor()});dirty=true;});
 $('bg').addEventListener('input',e=>{s.background=e.target.value;colors();dirty=true;});
 function syncDrawingToggles(){
@@ -568,6 +568,15 @@ function randomizeRange(input){
  input.value=String(Number((min+Math.floor(u*(steps+1))*step).toFixed(6)));
  input.dispatchEvent(new Event('input'));
 }
+function randomHex(exclude){
+ const previous=parseInt(exclude.slice(1),16);
+ let n=Math.floor(Math.random()*0xffffff);
+ if(n>=previous)n++;
+ return '#'+n.toString(16).padStart(6,'0');
+}
+function randomizeColours(){
+ s.dominant=randomHex(s.dominant);s.background=randomHex(s.background);
+}
 function randomizeSituation(){
  for(const input of document.querySelectorAll('#sliders input[type="range"],#audioGrid input[type="range"]')){
   if(input.id==='audio-low'||input.id==='audio-high')continue;
@@ -578,8 +587,7 @@ function randomizeSituation(){
  const a=Math.floor(Math.random()*n),b=a+1+Math.floor(Math.random()*(n-a));
  low.value=String(a);high.value=String(b);
  low.dispatchEvent(new Event('input'));high.dispatchEvent(new Event('input'));
- const randomHex=()=> '#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0');
- s.dominant=randomHex();s.background=randomHex();
+ randomizeColours();
  for(const key of ['trails','stroke','pulses'])s[key]=Math.random()<.5;
  s.spin=Math.random()<.5?-1:1;s.orbital=Math.random()<.5?-1:1;
  for(const [key,direction] of [['rotation',s.spin],['orbit',s.orbital]]){
@@ -609,26 +617,31 @@ function backgroundRoom(hex){
   h/=6;
  }
  const hueBrightness=.5-.5*Math.cos(h*2*Math.PI);
- return {seconds:.35+3.15*l,wet:.06+.34*sat,cutoff:4500+sat*(1200*Math.pow(8,hueBrightness)-4500)};
+ return {seconds:.6+2.9*l,wet:.45+.35*sat,cutoff:4500+sat*(1200*Math.pow(8,hueBrightness)-4500)};
 }
 function makeReverb(input,output){
- const wet=ac.createGain();wet.gain.value=0;wet.connect(output);
+ const wet=ac.createGain(),dry=ac.createGain();
+ wet.gain.value=0;dry.gain.value=1;input.connect(dry);dry.connect(output);wet.connect(output);
  const lines=[.0297,.0371,.0411,.0437,.0539,.0617].map((time,i)=>{
   const delay=ac.createDelay(.2),filter=ac.createBiquadFilter(),feedback=ac.createGain(),level=ac.createGain();
-  delay.delayTime.value=time;filter.type='lowpass';filter.Q.value=-3.1;feedback.gain.value=0;level.gain.value=1/6;
+  delay.delayTime.value=time;filter.type='lowpass';filter.Q.value=-3.1;feedback.gain.value=0;level.gain.value=1/Math.sqrt(6);
   input.connect(delay);delay.connect(filter);filter.connect(feedback);feedback.connect(delay);filter.connect(level);
   if(ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=i%2===0?-.75:.75;level.connect(pan);pan.connect(wet);}else level.connect(wet);
-  return {time,filter,feedback};
+  return {time,filter,feedback,level};
  });
- return {wet,lines,colour:null};
+ return {wet,dry,lines,colour:null};
 }
 function updateReverb(now){
  if(!reverb||reverb.colour===s.background)return;
  reverb.colour=s.background;
  const room=backgroundRoom(s.background);
- smooth(reverb.wet.gain,room.wet,now,.08);
+ // Equal-power dry/wet mix, with energy-normalized delay returns.
+ smooth(reverb.wet.gain,Math.sqrt(room.wet),now,.08);
+ smooth(reverb.dry.gain,Math.sqrt(1-room.wet),now,.08);
  for(const line of reverb.lines){
-  smooth(line.feedback.gain,Math.exp(Math.log(.001)*line.time/room.seconds),now,.08);
+  const feedback=Math.exp(Math.log(.001)*line.time/room.seconds);
+  smooth(line.feedback.gain,feedback,now,.08);
+  smooth(line.level.gain,Math.sqrt((1-feedback*feedback)/reverb.lines.length),now,.08);
   smooth(line.filter.frequency,Math.min(room.cutoff,ac.sampleRate*.44),now,.08);
  }
 }
@@ -639,7 +652,7 @@ function makeAudio(){
  const limiter=ac.createWaveShaper();const curve=new Float32Array(4097);
  for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
  limiter.curve=curve;limiter.oversample='none';
- synthBus=ac.createGain();synthBus.connect(masterBus);reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);
+ synthBus=ac.createGain();reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);
  masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);
 }
 function nativeFallback(reason){
@@ -962,7 +975,7 @@ function playEncounter(sources,relative){
 }
 document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(masterBus.gain,document.hidden?0:audioSettings.master/100,ac.currentTime,.025);}});
 
-window.addEventListener('resize',fit);fit();s.dominant='#'+Math.floor(Math.random()*0x1000000).toString(16).padStart(6,'0');colors();syncDrawingToggles();newSituation();draw();
+window.addEventListener('resize',fit);fit();randomizeColours();colors();syncDrawingToggles();newSituation();draw();
 window.addEventListener('pageshow',syncDrawingToggles);
 showAudio(false);
 $('start').onclick=()=>{
