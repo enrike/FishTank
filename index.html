@@ -196,6 +196,17 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #controls .actions #audioEnable{width:auto;min-width:128px}
  #controls .actions #audioEnable .art{width:128px;height:24px;min-width:128px;min-height:24px}
 }
+/* Desktop controls are now drawn at their actual size, with no ancestor
+   transforms or reciprocal scales. Mobile retains its existing layout. */
+#panel{inset:0;width:100%;height:100%;transform:none}
+@media (min-width:701px) and (hover:hover), (min-width:1001px){
+ #title{top:var(--logo-top,5px);right:var(--logo-right,5px);width:var(--logo-width,135px)}
+ #controls{left:var(--desktop-left,0px);bottom:var(--desktop-bottom,24px);transform:none}
+ #audioPanel{left:var(--desktop-left,0px);bottom:calc(var(--desktop-bottom,24px) + 126px);transform:none}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){
+ #controls,#audioPanel{transform:none}
+}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel"><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><span class="shortcut-hint">(C: toggle controls)</span><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="helpBtn" aria-label="Help"><span class="mobile-label">Help</span></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" hidden><img id="helpArt" class="art" width="425" height="112" alt="Original Fish Tank examples"><p>Press C or click outside the Control Panel to hide or show it.
 Press Enter to pause/resume the animation.
 On touchscreens, use Hide to hide the controls, tap outside the controls to hide or show them, and use Pause to pause or resume.
@@ -328,8 +339,15 @@ function fit(){
  const oldW=W,oldH=H;
  W=Math.max(1,$('stage').clientWidth);H=Math.max(1,$('stage').clientHeight);
  const uiScale=Math.min(W/640,H/480);
- panel.style.setProperty('--ui-scale',uiScale);
- panel.style.setProperty('--controls-scale',1/Math.max(1,uiScale));
+ // Position the desktop interface at integer CSS pixels, rather than
+ // scaling the parent up and its children down. Chromium can resample
+ // pixel art at the intermediate scale even when the net scale is 1.
+ const controlsBottom=Math.max(0,Math.min(Math.round(H/2-216*uiScale),H-124));
+ panel.style.setProperty('--desktop-left',Math.round((W-640)/2)+'px');
+ panel.style.setProperty('--desktop-bottom',controlsBottom+'px');
+ panel.style.setProperty('--logo-top',Math.round((H-480*uiScale)/2+5*uiScale)+'px');
+ panel.style.setProperty('--logo-right',Math.round((W-640*uiScale)/2+5*uiScale)+'px');
+ panel.style.setProperty('--logo-width',Math.round(135*uiScale)+'px');
  if(W===oldW&&H===oldH&&c.width===W&&c.height===H)return;
  const dpr=Math.min(window.devicePixelRatio||1,2);
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
