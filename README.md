@@ -4,7 +4,7 @@ An interactive generative graphics application originally developed in Macromedi
 
 ## Getting started
 
-Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. Reopen the introduction at any time using the Help button. The screen contains the original artwork, a short historical note and a Start or Back button. No installation, server, plugins, external libraries or internet connection are required.
+Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. The screen contains the original artwork, the original Start bitmap button, and a short historical note. No installation, server, plugins, external libraries or internet connection are required.
 
 ## Controls
 
@@ -19,7 +19,7 @@ Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download
 - **Trail Duration:** when Trails is on, fade accumulated marks toward the background colour over 1–20 seconds (5 s by default), or select ∞ at the far right to preserve trails indefinitely. The duration corresponds to an exponential fade to approximately 1% of the original contrast. Changing the slider does not clear the canvas.
 - **Stroke:** toggle polygon outlines on or off. Existing trails are preserved.
 - **Pulses:** enabled by default; show a pair of expanding, fading polygon outlines matching each object's shape at impact at each new polygon collision, independently of audio. The outlines share the longest modal decay of each object, even when sound is disabled. Longer decays produce slower expansion and fading. Outlines follow their source objects and rotate with them. Movement Speed scales pulse progress live. Visual pulses follow the acoustic decay up to a maximum of three seconds of active animation time, even at very low movement speeds. Acoustic tails retain their independent duration if speed changes. They do not accumulate as trails.
-- **Reset / Help:** restore defaults or view the original help.
+- **Reset:** restore visual defaults.
 
 Press **C** (or **Escape**) to hide or show the controls. Click outside the control panel to hide or show it. Press **Enter** to pause or resume the animation.
 
@@ -45,6 +45,6 @@ On small screens and supported touch devices, the controls automatically switch 
 
 ## Reconstruction
 
-The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered 640 × 480 reference overlay. The controls keep their compact size on larger windows and shrink only when necessary. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The Help screen also includes a short note about the work's origins in 2001 and its revival. Its three geometric examples are manually traced SVG reconstructions of the original compressed 425 × 112 JPEG banner; the original lettering is retained.
+The animation fills the entire browser viewport at any aspect ratio, with no fixed 640 × 480 boundary. Objects retain their relative positions when the window is resized. The controls and logo retain their original positions within a centered 640 × 480 reference overlay. The controls keep their compact size on larger windows and shrink only when necessary. The interface reuses graphics and help material recovered from the Director file, with transparent backgrounds, independent native colour pickers and improved label layout. The introduction also includes a short note about the work's origins in 2001 and its revival. Its three geometric examples are manually traced SVG reconstructions of the original compressed 425 × 112 JPEG banner; the original lettering is retained.
 
 The motion engine and some interface details have been reimplemented in JavaScript and are approximate rather than an exact reproduction of the compiled Lingo code. The application runs natively in the browser without Shockwave emulation.
