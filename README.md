@@ -12,7 +12,7 @@ Download [index.html](index.html) and open it in a web browser. The animation st
 - **Background Color:** independently choose the canvas background.
 - **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
 - **Change Rate:** adjust the rate of colour changes.
-- **Random Size / Num of objects:** control polygon size and population (up to 1,000 objects).
+- **Size Range / Num of objects:** control polygon size and population (up to 1,000 objects).
 - **Gravity:** adjust attraction between objects.
 - **Movement Speed:** adjust translation speed from 0% (no translation) to 200% (twice the original speed), independently of rotation and colour changes.
 - **Transparency / Trails:** adjust opacity from 0.01% to 100% in 0.01 percentage-point increments, and leave visual traces.
@@ -27,7 +27,7 @@ Press **C** (or **Escape**) to hide or show the controls. Click outside the cont
 
 ## Experimental sound engine (audio branch)
 
-The advanced **Sound** panel is hidden by default. Press **S** four times consecutively (within 1.5 seconds between presses) to show or hide it. Sound is enabled by default where browser autoplay permits it. The main panel contains the Sound on/off button and Volume slider. Otherwise sound begins on the first interaction or when **On** is pressed. No samples, audio files or external dependencies are used.
+The advanced **Sound** panel is hidden by default. Press **S** four times consecutively (within 1.5 seconds between presses) to show or hide it. Sound is enabled by default where browser autoplay permits it. The main panel contains the Sound on/off bitmap button (showing the current sound state) and Volume slider. Otherwise sound begins on the first interaction or when **On** is pressed. No samples, audio files or external dependencies are used.
 
 - **Collision:** each new polygon contact excites two independent resonant spectra, one per object. Sustained overlaps do not retrigger. Collisions are the only sound trigger.
 - **Geometry and colour:** base frequency combines logarithmic polygon size (75% of the logarithmic pitch position) and RGB colour (25%). Larger objects tend to sound lower; red tones lower the pitch and blue tones raise it, with a smaller brightness contribution. Larger polygons have a higher excitation amplitude, with an approximately 2.5 dB gain difference between the smallest and largest supported sizes at equal impact speed. Edge lengths, compactness, skew and RGB shape partial ratios, spectral weights and damping. Relative impact speed also determines excitation and horizontal position determines stereo pan.
