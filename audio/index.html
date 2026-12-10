@@ -213,7 +213,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 #help #start:hover{opacity:.7}
 #help #start[hidden]{display:none}
 #help #history{grid-row:2;align-self:center;margin:0}
-#panel #title{width:456px;height:60px;aspect-ratio:114/15;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
+#panel #title{width:228px;height:30px;aspect-ratio:114/15;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #help{gap:28px;padding:20px 16px}
  #help #start{width:76px;height:44px;min-width:76px;min-height:44px}
@@ -245,8 +245,6 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #audioPanel header,#audioStatus{font-size:11px;line-height:16px}
 }
 /* Whole-pixel logo scaling on narrow screens. */
-@media (max-width:480px){#panel #title{width:342px;height:45px}}
-@media (max-width:365px){#panel #title{width:228px;height:30px}}
 @media (max-width:251px){#panel #title{width:114px;height:15px}}
 </style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="reset" aria-label="Reset"><span class="mobile-label">Reset</span></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button><button id="mobileHide" class="mobile-only">Hide</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><section id="help" aria-label="Fish Tank introduction and help"><svg id="helpArt" viewBox="0 0 425 112" width="425" height="112" role="img" aria-label="Original Fish Tank lettering and three reconstructed geometric examples" xmlns="http://www.w3.org/2000/svg">
 <image id="helpOriginal" x="0" y="0" width="425" height="112"/>
