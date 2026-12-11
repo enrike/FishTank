@@ -1008,7 +1008,7 @@ function backgroundRoom(hex){
   h/=6;
  }
  const hueBrightness=.5-.5*Math.cos(h*2*Math.PI);
- return {seconds:.6+2.9*l,wet:.45+.35*sat,cutoff:4500+sat*(1200*Math.pow(8,hueBrightness)-4500)};
+ return {seconds:1.2+3.6*l,wet:.62+.24*sat,cutoff:6000+sat*(1800*Math.pow(6,hueBrightness)-6000)};
 }
 function makeReverb(input,output){
  const wet=ac.createGain(),dry=ac.createGain();
@@ -1026,8 +1026,9 @@ function updateReverb(now){
  if(!reverb||reverb.colour===s.background)return;
  reverb.colour=s.background;
  const room=backgroundRoom(s.background);
- // Equal-power dry/wet mix, with energy-normalized delay returns.
- smooth(reverb.wet.gain,Math.sqrt(room.wet),now,.08);
+ // Raise the reverberant return by 3.5 dB above the nominal equal-power mix.
+ // Retain energy-normalized feedback lines and the final output limiter.
+ smooth(reverb.wet.gain,1.5*Math.sqrt(room.wet),now,.08);
  smooth(reverb.dry.gain,Math.sqrt(1-room.wet),now,.08);
  for(const line of reverb.lines){
   const feedback=Math.exp(Math.log(.001)*line.time/room.seconds);

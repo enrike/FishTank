@@ -11,7 +11,7 @@ Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download
 ## Controls
 
 - **Dominant Color:** choose the base colour of the animated polygons.
-- **Background Color:** choose the canvas background and stereo reverberation. HSL luminosity controls nominal RT60 (0.6–3.5 s), saturation controls the equal-power wet mix (45–80%), and hue controls the low-pass damping (1.2–9.6 kHz at full saturation; neutral colours use 4.5 kHz). The room changes smoothly in real time. Background and dominant colours are randomized at startup and on every Random press;
+- **Background Color:** choose the canvas background and stereo reverberation. HSL luminosity controls nominal RT60 (1.2–4.8 s), saturation controls the nominal equal-power wet mix (62–86%), and hue controls the low-pass damping (1.8–10.8 kHz at full saturation; neutral colours use 6 kHz). The wet return receives an additional 3.5 dB of gain for a more audible reverberant field; the final compressor and limiter remain in place. The room changes smoothly in real time. Background and dominant colours are randomized at startup and on every Random press;
 - **Rotation Speed / Orbit:** adjust rotational and orbital motion; use the direction buttons to reverse it.
 - **Change Rate:** adjust the rate of colour changes.
 - **Size Range / Num of objects:** control polygon size and population (up to 1,000 objects).
