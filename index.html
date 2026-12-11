@@ -438,7 +438,7 @@ function randomColor(){let d=rgb(s.dominant),mix=rand(.18,.95),noise=rand(35,150
 function scaleFor(o){return (7+(s.size-7)*o.rsize)/40}
 function makeObject(){let o={x:rand(0,W),y:rand(0,H),vx:rand(-1.1,1.1),vy:rand(-1.1,1.1),angle:rand(0,TAU),phase:rand(0,TAU),rsize:Math.random(),spin:rand(.35,1.5),orbit:rand(.35,1.2),color:randomColor(),target:randomColor(),next:rand(15,100),flip:Math.random()>.5?-1:1,skew:rand(-.35,.35)};o.scale=scaleFor(o);o.memory=0;o.timbre=Math.random()*.6+.2;o.near=null;return o}
 function syncCount(){while(objects.length<s.num)objects.push(makeObject());if(objects.length>s.num){const removed=new Set(objects.slice(s.num));for(let i=rings.length-1;i>=0;i--)if(removed.has(rings[i].object))rings.splice(i,1);}objects.length=s.num}
-function newSituation(){objects=[];syncCount();resetContacts();rings.length=0;drawPulses();dirty=true;acc=0}
+function newSituation(){if(ac)releaseFreeze(ac.currentTime);objects=[];syncCount();resetContacts();rings.length=0;drawPulses();dirty=true;acc=0}
 // One idle timer, independent of animation and audio processing.
 const UI_IDLE_MS=5000;
 let uiIdleTimer=null,lastUIActivity=0;
@@ -663,7 +663,7 @@ function fit(){
 
 /* Native synthesis. No samples or external dependencies. */
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
-let ac=null,recordOutput=null,masterBus=null,synthBus=null,reverb=null,trailDelay=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
+let ac=null,recordOutput=null,masterBus=null,synthBus=null,reverb=null,trailDelay=null,spectralFreeze=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAhklEQVR4nM2S0Q6AIAhFu81vlW/Sn7UHNsauWCtbdh6c6QkYgtbaNgeAZ0H2ycQzxLkB6Gobf06OmV6jk5A0ugZQSraNabUKOSJVTSvFPqlczk2qYuF8XE3jtf5HdS41jZxGRc0QJuv536y9CPXfc6/n/snDOSgl01ic9J/H8jNE6sr3XskBsK84tKBp7TMAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAjElEQVR4nMVSQQ7AIAgri2+VN8Fn3YGkIeiWHbbZGGNrAYPIGANvQ0SepD1eL/wcBwARIY8zd14VpehXsdlWFAAtiLvOKcx6KUPFrFMvsWZd1cPJcNKccNHz8GV3VnLe7LlXVJ2LYptrf4H5Tdg/az8j2o7oeUxH8GVzbrCMLWKm2VaH8Deo+s7/3okTl+BCXWLtjxoAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
@@ -955,7 +955,7 @@ function updateReverb(now){
 }
 // A shared stereo echo, allocated only when Trails is first enabled.
 function trailEchoSettings(duration){
- const seconds=duration>=21?30:clamp(duration,.1,20);
+ const seconds=clamp(duration,.1,20);
  const interval=clamp(.18*Math.sqrt(seconds),.04,.95);
  return {seconds,interval,feedback:Math.min(.88,Math.pow(.01,interval/seconds))};
 }
@@ -968,10 +968,11 @@ function makeTrailDelay(input,output){
  return {send,delay,feedback,enabled:false,duration:null};
 }
 function updateTrailDelay(now){
- if(!trailDelay){if(!s.trails)return;trailDelay=makeTrailDelay(synthBus,masterBus);}
+ const enabled=s.trails&&s.trailDuration<21;
+ if(!trailDelay){if(!enabled)return;trailDelay=makeTrailDelay(synthBus,masterBus);}
  const state=trailDelay;
- if(state.enabled!==s.trails){
-  state.enabled=s.trails;smooth(state.send.gain,state.enabled?.8:0,now,.025);
+ if(state.enabled!==enabled){
+  state.enabled=enabled;smooth(state.send.gain,state.enabled?.8:0,now,.025);
  }
  // Close the input on disable; let the existing echoes die away.
  if(!state.enabled||state.duration===s.trailDuration)return;
@@ -979,6 +980,93 @@ function updateTrailDelay(now){
  const echo=trailEchoSettings(state.duration);
  smooth(state.delay.delayTime,echo.interval,now,.055);
  smooth(state.feedback.gain,echo.feedback,now,.055);
+}
+// Hold the measured stereo spectral magnitudes. FFT analysis is native;
+// one inverse FFT per channel creates a phase-coherent, periodic buffer.
+// After capture the browser loops only that short buffer: no ongoing FFT.
+const FREEZE_FFT=8192;
+function inverseSpectrum(re,im){
+ const n=re.length;
+ for(let i=1,j=0;i<n;i++){
+  let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+  if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+ }
+ for(let size=2;size<=n;size*=2){
+  const half=size/2,angle=2*Math.PI/size,cr=Math.cos(angle),ci=Math.sin(angle);
+  for(let base=0;base<n;base+=size){
+   let wr=1,wi=0;
+   for(let k=0;k<half;k++){
+    const a=base+k,b=a+half,x=re[b]*wr-im[b]*wi,y=re[b]*wi+im[b]*wr;
+    re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y;
+    const t=wr*cr-wi*ci;wi=wr*ci+wi*cr;wr=t;
+   }
+  }
+ }
+ for(let i=0;i<n;i++)re[i]/=n;
+ return re;
+}
+function frozenChannel(db,phase,n,rms){
+ const re=new Float64Array(n),im=new Float64Array(n);
+ for(let k=1;k<n/2;k++){
+  const magnitude=Number.isFinite(db[k])&&db[k]>-105?Math.pow(10,db[k]/20):0;
+  re[k]=re[n-k]=magnitude*Math.cos(phase[k]);im[k]=magnitude*Math.sin(phase[k]);im[n-k]=-im[k];
+ }
+ const signal=inverseSpectrum(re,im);let power=0,peak=0;
+ for(const x of signal){power+=x*x;peak=Math.max(peak,Math.abs(x));}
+ const gain=Math.min(Math.min(.12,rms)/Math.max(1e-12,Math.sqrt(power/n)),.55/Math.max(1e-12,peak));
+ return Float32Array.from(signal,x=>x*gain);
+}
+function freezeWanted(){return s.trails&&s.trailDuration>=21;}
+function makeFreezeCapture(){
+ const splitter=ac.createChannelSplitter(2),analysers=[ac.createAnalyser(),ac.createAnalyser()],sink=ac.createGain();
+ sink.gain.value=0;sink.connect(masterBus);
+ for(let i=0;i<2;i++){
+  analysers[i].fftSize=FREEZE_FFT;analysers[i].smoothingTimeConstant=0;
+  splitter.connect(analysers[i],i);analysers[i].connect(sink);
+ }
+ synthBus.connect(splitter);
+ return {splitter,analysers,sink,started:ac.currentTime,lastCheck:-Infinity,source:null,gain:null};
+}
+function disconnectFreezeCapture(f){
+ if(!f.splitter)return;
+ try{synthBus.disconnect(f.splitter);}catch{}
+ f.splitter.disconnect();for(const a of f.analysers)a.disconnect();f.sink.disconnect();
+ f.splitter=null;f.analysers=null;f.sink=null;
+}
+function releaseFreeze(now){
+ const f=spectralFreeze;if(!f)return;spectralFreeze=null;
+ disconnectFreezeCapture(f);
+ if(f.source){
+  f.source.onended=()=>{f.source.disconnect();f.gain.disconnect();};
+  smooth(f.gain.gain,0,now,.06);try{f.source.stop(now+.35);}catch{}
+ }
+ if(audioEnabled)$('audioStatus').textContent=modalReady?'Sound on · DSP':'Sound on · native';
+}
+function updateFreeze(now,active){
+ if(!freezeWanted()){releaseFreeze(now);return;}
+ if(!active)return;
+ if(!spectralFreeze){
+  spectralFreeze=makeFreezeCapture();$('audioStatus').textContent='Freeze · waiting for sound';return;
+ }
+ const f=spectralFreeze;if(f.source)return;
+ if(now-f.started<FREEZE_FFT/ac.sampleRate||now-f.lastCheck<.12)return;
+ f.lastCheck=now;
+ const time=new Float32Array(FREEZE_FFT),spectra=[],rms=[];
+ for(const a of f.analysers){
+  a.getFloatTimeDomainData(time);let power=0;
+  for(const x of time)power+=x*x;rms.push(Math.sqrt(power/time.length));
+  const db=new Float32Array(a.frequencyBinCount);a.getFloatFrequencyData(db);spectra.push(db);
+ }
+ // Ignore silence, including initial analyser fill; capture the first audible frame.
+ if(Math.max(...rms)<.0008)return;
+ const phase=Float64Array.from({length:FREEZE_FFT/2},()=>Math.random()*Math.PI*2);
+ const buffer=ac.createBuffer(2,FREEZE_FFT,ac.sampleRate);
+ for(let i=0;i<2;i++)buffer.copyToChannel(frozenChannel(spectra[i],phase,FREEZE_FFT,rms[i]),i);
+ const source=ac.createBufferSource(),gain=ac.createGain();
+ source.buffer=buffer;source.loop=true;gain.gain.value=0;
+ source.connect(gain);gain.connect(masterBus);source.start();smooth(gain.gain,.8,now,.12);
+ f.source=source;f.gain=gain;disconnectFreezeCapture(f);
+ $('audioStatus').textContent='Freeze · held spectrum';
 }
 function makeAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported');
@@ -1038,7 +1126,7 @@ function clearPartials(v,now){
  for(const p of v.partials){p.gain.gain.cancelScheduledValues(now);p.gain.gain.setValueAtTime(0,now);}
 }
 function stopAudio(){
- audioEnabled=false;if(!s.pulses)resetContacts();
+ audioEnabled=false;if(ac)releaseFreeze(ac.currentTime);if(!s.pulses)resetContacts();
  if(ac&&masterBus){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  if(modalReady)modalNode.port.postMessage({type:'release'});
  for(const v of encounterPool){if(v.amp){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);}v.until=t+.09;v.source=null;v.followModes=null;}
@@ -1266,7 +1354,7 @@ function updateAudio(t){
  if(t-lastAudioTick<40)return;lastAudioTick=t;
  const now=ac.currentTime;
  const active=audioActive();smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
- updateReverb(now);updateTrailDelay(now);if(active)followColour(now);
+ updateReverb(now);updateTrailDelay(now);updateFreeze(now,active);if(active)followColour(now);
  // Release idle oscillator banks after two seconds, even below the polyphony cap.
  for(let i=encounterPool.length-1;i>=0;i--){const v=encounterPool[i];if(v.until<=now&&(i>=effectiveVoiceLimit()||now-v.until>2)){destroyVoice(v);encounterPool.splice(i,1);}}
 }
