@@ -528,7 +528,7 @@ function trailPosition(seconds){
  if(seconds>=21)return TRAIL_STEPS;
  return Math.round((TRAIL_STEPS-1)*Math.log(seconds/TRAIL_MIN)/Math.log(TRAIL_MAX/TRAIL_MIN));
 }
-function slider(key,label,min,max,parent){let el=document.createElement('div');el.className='param';const caption=document.createElement('label');caption.className='caption';caption.htmlFor=key;caption.textContent=label;const val=document.createElement('span');val.className='value';caption.append(val);let input=document.createElement('input');input.type='range';input.className='range';input.id=key;input.min=min;input.max=max;input.step=key==='opacity'?'0.01':'1';if(key==='trailDuration'){input.min=0;input.max=TRAIL_STEPS;input.value=trailPosition(s[key]);}else input.value=s[key];input.setAttribute('aria-label',label);el.append(caption,input);parent.append(el);const show=()=>{const value=key==='trailDuration'?(s[key]===21?'∞':Number(s[key].toFixed(2))+' s'):Math.round(s[key]*(key==='opacity'?100:1))/(key==='opacity'?100:1);val.textContent=' '+value;if(key==='trailDuration')input.setAttribute('aria-valuetext',s[key]===21?'Infinite':value);};input.addEventListener('input',()=>{s[key]=key==='trailDuration'?trailSeconds(Number(input.value)):Number(input.value);show();if(key==='num')syncCount();if(key==='size')objects.forEach(o=>o.scale=scaleFor(o));if(!s.trails)dirty=true;});input.refreshValue=show;show();if(key==='rotation'||key==='orbit'){let b=document.createElement('button');b.className='dir';b.title='Reverse '+label;b.setAttribute('aria-label',b.title);const i=art(27262);b.append(i);b.onclick=()=>{let k=key==='rotation'?'spin':'orbital';s[k]*=-1;i.style.transform=`scaleX(${s[k]})`};el.append(b);}return el}
+function slider(key,label,min,max,parent){let el=document.createElement('div');el.className='param';const caption=document.createElement('label');caption.className='caption';caption.htmlFor=key;caption.textContent=label;const val=document.createElement('span');val.className='value';caption.append(val);let input=document.createElement('input');input.type='range';input.className='range';input.id=key;input.min=min;input.max=max;input.step=key==='num'?'1':'0.01';if(key==='trailDuration'){input.step=1;input.min=0;input.max=TRAIL_STEPS;input.value=trailPosition(s[key]);}else input.value=s[key];input.setAttribute('aria-label',label);el.append(caption,input);parent.append(el);const show=()=>{const value=key==='trailDuration'?(s[key]===21?'∞':Number(s[key].toFixed(2))+' s'):Number(s[key].toFixed(key==='num'?0:2));val.textContent=' '+value;if(key==='trailDuration')input.setAttribute('aria-valuetext',s[key]===21?'Infinite':value);};input.addEventListener('input',()=>{s[key]=key==='trailDuration'?trailSeconds(Number(input.value)):Number(input.value);show();if(key==='num')syncCount();if(key==='size')objects.forEach(o=>o.scale=scaleFor(o));if(!s.trails)dirty=true;});input.refreshValue=show;show();if(key==='rotation'||key==='orbit'){let b=document.createElement('button');b.className='dir';b.title='Reverse '+label;b.setAttribute('aria-label',b.title);const i=art(27262);b.append(i);b.onclick=()=>{let k=key==='rotation'?'spin':'orbital';s[k]*=-1;i.style.transform=`scaleX(${s[k]})`};el.append(b);}return el}
 for(const spec of specs)slider(...spec,$('sliders'));const grav=slider('gravity','Gravity',0,100,$('sliders'));grav.id='gravityControl';const movement=slider('movement','Movement Speed',0,200,$('sliders'));movement.id='movementControl';const trailDuration=slider('trailDuration','Trail Duration',1,21,$('sliders'));trailDuration.id='trailDurationControl';
 function colors(){ $('dom').value=s.dominant;$('bg').value=s.background;const [r,g,b]=rgb(s.background);panel.classList.toggle('dark',.2126*r+.7152*g+.0722*b<135);if(ac&&reverb)updateReverb(ac.currentTime);}
 $('dom').addEventListener('input',e=>{s.dominant=e.target.value;objects.forEach(o=>{o.color=randomColor();o.target=randomColor()});dirty=true;});
@@ -788,30 +788,32 @@ function audioRange(key,label,min,max,step,suffix='',parent=ag){
  const caption=document.createElement('label');caption.className='caption';caption.htmlFor='audio-'+key;caption.textContent=label;
  const val=document.createElement('span');val.className='value';caption.append(val);
  const input=document.createElement('input');input.type='range';input.className='range';input.id='audio-'+key;input.min=min;input.max=max;input.step=step;input.value=audioSettings[key];input.setAttribute('aria-label',label);
- const show=()=>{val.textContent=' '+Number(audioSettings[key].toFixed(key==='decay'?2:0))+suffix;};
+ const show=()=>{val.textContent=' '+Number(audioSettings[key].toFixed(step<1?2:0))+suffix;};
  input.addEventListener('input',()=>{const old=audioSettings[key];audioSettings[key]=Number(input.value);show();if(key==='master'&&(old===0||audioSettings[key]===0)&&!s.pulses)resetContacts();});
  el.append(caption,input);parent.append(el);input.refreshValue=show;show();return el;
 }
+const FREQ_STEPS=16000,FREQ_MIN=30,FREQ_MAX=8000;
+function frequencyPosition(hz){return Math.round(FREQ_STEPS*Math.log(hz/FREQ_MIN)/Math.log(FREQ_MAX/FREQ_MIN));}
+function frequencyHz(position){return Math.round(10*FREQ_MIN*Math.pow(FREQ_MAX/FREQ_MIN,position/FREQ_STEPS))/10;}
 function frequencyRange(){
  const el=document.createElement('div');el.className='param';
  const label=document.createElement('div');label.className='caption';label.textContent='Frequency';
  const value=document.createElement('span');value.className='value';label.append(value);
  const track=document.createElement('div');track.className='dualRange';
- const N=1600,MIN=30,MAX=8000;
- const fromHz=hz=>Math.round(N*Math.log(hz/MIN)/Math.log(MAX/MIN));
- const toHz=n=>Math.round(MIN*Math.pow(MAX/MIN,n/N));
+ const N=FREQ_STEPS;
+ const fromHz=frequencyPosition,toHz=frequencyHz;
  const handles=['low','high'].map(key=>{
   const input=document.createElement('input');input.type='range';input.className='range';input.min=0;input.max=N;input.step=1;
   input.value=fromHz(audioSettings[key]);input.id='audio-'+key;input.setAttribute('aria-label',key==='low'?'Low frequency':'High frequency');track.append(input);return input;
  });
  function display(){
-  value.textContent=Math.round(audioSettings.low)+'–'+Math.round(audioSettings.high)+' Hz';
-  handles[0].setAttribute('aria-valuetext',Math.round(audioSettings.low)+' Hz');handles[1].setAttribute('aria-valuetext',Math.round(audioSettings.high)+' Hz');
+  value.textContent=Number(audioSettings.low.toFixed(1))+'–'+Number(audioSettings.high.toFixed(1))+' Hz';
+  handles[0].setAttribute('aria-valuetext',Number(audioSettings.low.toFixed(1))+' Hz');handles[1].setAttribute('aria-valuetext',Number(audioSettings.high.toFixed(1))+' Hz');
  }
  function change(i){
   const n=Number(handles[i].value),other=Number(handles[1-i].value);
   handles[i].value=i===0?Math.min(n,Math.max(0,other-1)):Math.max(n,Math.min(N,other+1));
-  audioSettings[i===0?'low':'high']=toHz(Number(handles[i].value));display();
+  const hz=toHz(Number(handles[i].value));audioSettings[i===0?'low':'high']=i===0?Math.min(hz,audioSettings.high):Math.max(hz,audioSettings.low);display();
  }
  for(let i=0;i<2;i++){handles[i].refreshValue=display;handles[i].addEventListener('input',()=>change(i));}
  let drag=-1;
@@ -825,13 +827,13 @@ function frequencyRange(){
  el.append(label,track);ag.append(el);display();
 }
 frequencyRange();
-audioRange('harmonicity','Harmonicity',0,100,1,'%');
+audioRange('harmonicity','Harmonicity',0,100,.01,'%');
 audioRange('decay','Decay',.03,5,.01,' s');
-audioRange('density','Density',0,100,1,'%');
+audioRange('density','Density',0,100,.01,'%');
 audioRange('encounterVoices','Polyphony',2,256,2);
-audioRange('eventRate','Event rate',1,500,1,'/s');
+audioRange('eventRate','Event rate',1,500,.01,'/s');
 audioRange('modes','Resonant partials',2,12,1);
-const volumeControl=audioRange('master','Volume',0,100,1,'%',$('sliders'));volumeControl.id='volumeControl';
+const volumeControl=audioRange('master','Volume',0,100,.01,'%',$('sliders'));volumeControl.id='volumeControl';
 function randomizeRange(input){
  const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;
  const steps=Math.round((max-min)/step);
@@ -859,7 +861,8 @@ function randomizeSituation(){
  const low=$('audio-low'),high=$('audio-high'),n=Number(high.max);
  const a=Math.floor(Math.random()*n),b=a+1+Math.floor(Math.random()*(n-a));
  low.value=String(a);high.value=String(b);
- low.dispatchEvent(new Event('input'));high.dispatchEvent(new Event('input'));
+ audioSettings.low=frequencyHz(a);audioSettings.high=frequencyHz(b);
+ low.refreshValue();
  randomizeColours();
  for(const key of ['trails','stroke','pulses'])s[key]=Math.random()<.5;
  s.spin=Math.random()<.5?-1:1;s.orbital=Math.random()<.5?-1:1;
@@ -872,13 +875,13 @@ function randomizeSituation(){
 $('randomize').onclick=randomizeSituation;
 const CODE_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const CODE_FIELDS=[
- ['rotation',1,0,20],['orbit',1,0,20],['change',1,0,100],['size',1,7,80],
- ['gravity',1,0,100],['movement',1,0,200],['trailDuration',100,.1,21],
+ ['rotation',100,0,20],['orbit',100,0,20],['change',100,0,100],['size',100,7,80],
+ ['gravity',100,0,100],['movement',100,0,200],['trailDuration',100,.1,21],
  ['num',1,1,1000],['opacity',100,.01,100]
 ];
 const CODE_AUDIO=[
- ['low',1,30,8000],['high',1,30,8000],['harmonicity',1,0,100],['decay',100,.03,5],
- ['modes',1,2,12],['density',1,0,100],['encounterVoices',1,2,256],['eventRate',1,1,500],['master',1,0,100]
+ ['low',10,30,8000],['high',10,30,8000],['harmonicity',100,0,100],['decay',100,.03,5],
+ ['modes',1,2,12],['density',100,0,100],['encounterVoices',1,2,256],['eventRate',100,1,500],['master',100,0,100]
 ];
 const situationListener={x:.5,y:.5};
 // Experimental one-shot morph. No independent timer or simulation reset.
@@ -901,8 +904,8 @@ function randomMorphTarget(){
  };
  for(const [key] of CODE_FIELDS){const n=sample($(key));visual[key]=key==='trailDuration'?trailSeconds(n):n;}
  for(const [key] of CODE_AUDIO)if(!['low','high','master'].includes(key))audio[key]=sample($('audio-'+key));
- const n=1600,a=Math.floor(Math.random()*n),b=a+1+Math.floor(Math.random()*(n-a));
- audio.low=Math.round(30*Math.pow(8000/30,a/n));audio.high=Math.round(30*Math.pow(8000/30,b/n));
+ const n=FREQ_STEPS,a=Math.floor(Math.random()*n),b=a+1+Math.floor(Math.random()*(n-a));
+ audio.low=frequencyHz(a);audio.high=frequencyHz(b);
  for(const key of ['dominant','background'])visual[key]=randomHex(s[key]);
  for(const key of ['trails','stroke','pulses'])visual[key]=Math.random()<.5;
  for(const key of ['spin','orbital'])visual[key]=Math.random()<.5?-1:1;
@@ -928,7 +931,7 @@ function morphValues(from,to,t){
  for(const [key] of CODE_AUDIO){
   const a=from.audio[key],b=to.audio[key];
   let v=['low','high','decay'].includes(key)?morphLog(a,b,t):morphLerp(a,b,t);
-  if(['modes','eventRate'].includes(key))v=Math.round(v);
+  if(key==='modes')v=Math.round(v);
   if(key==='encounterVoices')v=2*Math.round(v/2);
   audio[key]=v;
  }
@@ -941,7 +944,7 @@ function syncMorphControls(){
  }
  for(const [key] of CODE_AUDIO){
   const el=$('audio-'+key);
-  el.value=['low','high'].includes(key)?Math.round(1600*Math.log(audioSettings[key]/30)/Math.log(8000/30)):audioSettings[key];
+  el.value=['low','high'].includes(key)?frequencyPosition(audioSettings[key]):audioSettings[key];
   el.refreshValue();
  }
  for(const [key,dir] of [['rotation','spin'],['orbit','orbital']]){
@@ -1094,7 +1097,12 @@ function couplingRatio(o){
 }
 function liveSpread(o){return s.change/100*.025*Math.sin(o.phase*2.7+o.timbre*6.28);}
 
-const CODE_BYTES=1+2*(CODE_FIELDS.length+CODE_AUDIO.length)+6+1+4+2;
+// FT2 retains decimal values. FT1 uses the previous integer scales and
+// 16-bit frequencies; FT2 uses 24-bit tenths of a Hz for both frequencies.
+const CODE_V1_BYTES=1+2*(CODE_FIELDS.length+CODE_AUDIO.length)+6+1+4+2;
+const CODE_BYTES=CODE_V1_BYTES+2;
+function codeFieldScale(key,scale,version){return version===1?(['trailDuration','opacity','decay'].includes(key)?100:1):scale;}
+function codeFieldWidth(key,version){return version===2&&(key==='low'||key==='high')?3:2;}
 function codeChecksum(bytes,end=bytes.length){
  let crc=65535;for(let i=0;i<end;i++){crc^=bytes[i]<<8;for(let k=0;k<8;k++)crc=((crc<<1)^((crc&32768)?0x1021:0))&65535;}return crc;
 }
@@ -1103,29 +1111,36 @@ function encodeCodeBytes(bytes){
  if(bits)out+=CODE_ALPHABET[(value<<(6-bits))&63];return out;
 }
 function decodeCodeBytes(code){
- const str=code.trim().replace(/\s/g,'');if(!str.startsWith('FT1-'))throw Error('Unknown situation code version.');
- const data=str.slice(4);if(data.length!==Math.ceil(CODE_BYTES*8/6))throw Error('Incorrect code length.');
- let value=0,bits=0,pos=0;const bytes=new Uint8Array(CODE_BYTES);
+ const str=code.trim().replace(/\s/g,'');const prefix=str.match(/^FT([12])-/);if(!prefix)throw Error('Unknown situation code version.');
+ const version=Number(prefix[1]),length=version===1?CODE_V1_BYTES:CODE_BYTES;
+ const data=str.slice(4);if(data.length!==Math.ceil(length*8/6))throw Error('Incorrect code length.');
+ let value=0,bits=0,pos=0;const bytes=new Uint8Array(length);
  for(const ch of data){const n=CODE_ALPHABET.indexOf(ch);if(n<0)throw Error('Invalid character in situation code.');value=(value<<6)|n;bits+=6;if(bits>=8){bits-=8;bytes[pos++]=(value>>bits)&255;}}
- if(pos!==CODE_BYTES||encodeCodeBytes(bytes)!==data)throw Error('Invalid situation code.');
+ if(pos!==length||encodeCodeBytes(bytes)!==data||bytes[0]!==version)throw Error('Invalid situation code.');
  return bytes;
 }
 function encodeSituation(visual,audio,point){
  const bytes=new Uint8Array(CODE_BYTES),v=new DataView(bytes.buffer);let pos=0;
- bytes[pos++]=1;
- for(const [fields,obj] of [[CODE_FIELDS,visual],[CODE_AUDIO,audio]])for(const [key,scale] of fields){v.setUint16(pos,Math.round(obj[key]*scale));pos+=2;}
+ bytes[pos++]=2;
+ for(const [fields,obj] of [[CODE_FIELDS,visual],[CODE_AUDIO,audio]])for(const [key,scale] of fields){
+  const n=Math.round(obj[key]*scale),width=codeFieldWidth(key,2);
+  if(width===3){bytes[pos++]=n>>>16;}
+  v.setUint16(pos,n&65535);pos+=2;
+ }
  for(const key of ['dominant','background']){const hex=parseInt(visual[key].slice(1),16);bytes[pos++]=hex>>16;bytes[pos++]=hex>>8;bytes[pos++]=hex;}
  bytes[pos++]=(visual.trails?1:0)|(visual.stroke?2:0)|(visual.pulses?4:0)|(visual.spin<0?8:0)|(visual.orbital<0?16:0);
  for(const axis of ['x','y']){v.setUint16(pos,Math.round(point[axis]*65535));pos+=2;}
  v.setUint16(pos,codeChecksum(bytes,pos));
- return 'FT1-'+encodeCodeBytes(bytes);
+ return 'FT2-'+encodeCodeBytes(bytes);
 }
 function decodeSituation(code){
  const bytes=decodeCodeBytes(code),v=new DataView(bytes.buffer);let pos=0;
- if(bytes[pos++]!==1||v.getUint16(CODE_BYTES-2)!==codeChecksum(bytes,CODE_BYTES-2))throw Error('Invalid or damaged situation code.');
+ const version=bytes[pos++],length=bytes.length;
+ if(v.getUint16(length-2)!==codeChecksum(bytes,length-2))throw Error('Invalid or damaged situation code.');
  const visual={},audio={},point={};
  for(const [fields,obj] of [[CODE_FIELDS,visual],[CODE_AUDIO,audio]])for(const [key,scale,min,max] of fields){
-  const value=v.getUint16(pos)/scale;pos+=2;
+  const width=codeFieldWidth(key,version),upper=width===3?bytes[pos++]*65536:0;
+  const value=(upper+v.getUint16(pos))/codeFieldScale(key,scale,version);pos+=2;
   if(value<min||value>max)throw Error('Invalid '+key+' in situation code.');
   obj[key]=value;
  }
@@ -1142,15 +1157,9 @@ function applySituation(data){
  // Decoding and validation finish before changing any live state.
  const {visual,audio,point}=data;
  Object.assign(s,visual);Object.assign(audioSettings,audio);Object.assign(situationListener,point);
- for(const [key] of CODE_FIELDS){const el=$(key);el.value=key==='trailDuration'?trailPosition(s[key]):s[key];el.dispatchEvent(new Event('input'));}
- const hzPosition=hz=>Math.round(1600*Math.log(hz/30)/Math.log(8000/30));
- const low=$('audio-low'),high=$('audio-high');low.value=hzPosition(audio.low);high.value=hzPosition(audio.high);
- // Set a non-crossing pair before dispatching range events.
- if(Number(low.value)>=Number(high.value)){if(Number(high.value)<1600)high.value=Number(low.value)+1;else low.value=Number(high.value)-1;}
- low.dispatchEvent(new Event('input'));high.dispatchEvent(new Event('input'));
- for(const [key] of CODE_AUDIO){if(key==='low'||key==='high')continue;const el=$('audio-'+key);el.value=audio[key];el.dispatchEvent(new Event('input'));}
- for(const [key,direction] of [['rotation',s.spin],['orbit',s.orbital]]){const icon=$(key).parentElement.querySelector('.dir img');if(icon)icon.style.transform='scaleX('+direction+')';}
- syncDrawingToggles();colors();newSituation();draw();
+ // Reflect the decoded state without firing range input handlers, which
+ // would otherwise re-quantize logarithmic sliders and lose saved decimals.
+ syncMorphControls();newSituation();draw();
 }
 // Fragments are not sent to the server: shared links work on static hosting.
 function situationLink(code,href=location.href){
@@ -1159,11 +1168,11 @@ function situationLink(code,href=location.href){
 }
 function situationCodeFromInput(input){
  const value=input.trim();
- const match=value.match(/^(?:https?:\/\/[^#\s]+)?#(FT1-[A-Za-z0-9_-]+)$/i);
+ const match=value.match(/^(?:https?:\/\/[^#\s]+)?#(FT[12]-[A-Za-z0-9_-]+)$/i);
  return match?match[1]:value;
 }
 function linkedSituation(hash=location.hash){
- if(!hash.startsWith('#FT1-'))return null;
+ if(!/^#FT[12]-/.test(hash))return null;
  return decodeSituation(situationCodeFromInput(hash));
 }
 function nativeShareData(url){return {title:'FishTank',url};}
