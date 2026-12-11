@@ -60,7 +60,7 @@ Fish Tank is licensed under the GNU General Public License, version 3 or (at you
 
 ## Shareable situations
 
-**Share** opens a copyable, compact FT1 code containing all visual and audio parameters, colours, toggles, directions and listening point. Send the code to another person, then use **Restore**, paste it and press **Apply**. The code has a version identifier and checksum; no account, server or file is required. Restoring regenerates the objects with the saved settings rather than reproducing the exact frame, individual trajectories or ongoing audio. The code is encoded, not encrypted. The sound on/off and recording states are not changed.
+**Share** opens a session URL containing a compact FT1 code in its fragment (`#FT1-…`). Use **Share…** to open the native system sharing menu when supported (for example on Android), or **Copy link** on any browser. Opening a valid shared link restores the visual and audio settings and starts the animation automatically; audio starts immediately if autoplay is allowed, otherwise on the first suitable click, tap or keypress. The raw code remains available via **Copy code**. **Restore** accepts either a pasted link or the original FT1 code. Links use the current web address, or `https://enrike.ixi-audio.net/FishTank/` when sharing from a local HTML file. The code contains all visual and audio parameters, colours, toggles, directions and listening point. The code has a version identifier and checksum; no account, server or file is required. Restoring regenerates the objects with the saved settings rather than reproducing the exact frame, individual trajectories or ongoing audio. The code is encoded, not encrypted. The sound on/off and recording states are not changed.
 
 ## Audiovisual relationships
 
