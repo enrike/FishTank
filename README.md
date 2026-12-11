@@ -53,3 +53,7 @@ The motion engine and some interface details have been reimplemented in JavaScri
 ## License
 
 Fish Tank is licensed under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). See [LICENSE](LICENSE) for the full text.
+
+## Shareable situations
+
+**Share** opens a copyable, compact FT1 code containing all visual and audio parameters, colours, toggles, directions and listening point. Send the code to another person, then use **Restore**, paste it and press **Apply**. The code has a version identifier and checksum; no account, server or file is required. Restoring regenerates the objects with the saved settings rather than reproducing the exact frame, individual trajectories or ongoing audio. The code is encoded, not encrypted. The sound on/off and recording states are not changed.

@@ -220,7 +220,7 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
  #help #start{margin-top:8px}
 }
 #controls::before{inset:-34px 0 0}
-@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(5,12px);row-gap:2px}}
+@media (min-width:701px) and (hover:hover), (min-width:1001px){#controls .actions{grid-template-rows:repeat(7,12px);row-gap:2px}}
 /* Compact touch layout; retain whole-pixel bitmap dimensions. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){
  #controls{gap:4px;padding:5px 9px max(8px,env(safe-area-inset-bottom))}
@@ -287,7 +287,18 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 #stopRecordingBtn .art{width:41px;height:12px;object-fit:contain;image-rendering:pixelated}
 #stopRecordingBtn:disabled{opacity:.5;cursor:default}
 @media (max-width:700px), (pointer:coarse) and (max-width:1000px){#recordingIndicator{top:max(6px,env(safe-area-inset-top));left:6px;gap:5px;padding:3px 6px}#stopRecordingBtn{min-width:55px;min-height:38px}}
-</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="recordAudio" aria-label="Record audio" title="Record stereo WAV" aria-pressed="false"></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section></div><div id="paused" hidden>paused</div><div id="recordingIndicator" hidden><span class="recDot" aria-hidden="true"></span><span id="recordingTime">Starting…</span><button id="stopRecordingBtn" type="button" aria-label="Stop recording and save WAV">Stop</button></div><section id="help" aria-label="Fish Tank introduction and help"><svg id="introDefinitions" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><image id="helpOriginal" x="0" y="0" width="425" height="112"/><g id="introTile0">
+#controls .actions .situationButton{font:9px/12px Verdana,Arial,sans-serif;color:#111;line-height:12px}
+#situationDialog{width:360px;max-width:calc(100% - 32px);max-height:calc(100% - 32px);overflow:auto;border:1px solid #777;padding:16px;background:#fff;color:#111;font:11px/1.5 Verdana,Arial,sans-serif}
+#situationDialog::backdrop{background:rgba(255,255,255,.25)}
+#situationDialog form{display:grid;gap:10px}
+#situationHeading{font-size:12px;font-weight:bold}
+#situationCode{width:100%;resize:vertical;min-height:60px;font:12px/1.5 monospace;padding:6px;border:1px solid #888;overflow-wrap:anywhere;user-select:text}
+#situationMessage{min-height:1.5em;color:#555}
+.situationActions{display:flex;justify-content:flex-end;gap:12px}
+.situationActions button{min-height:28px;padding:3px 8px;border:1px solid #777;font:11px Verdana,Arial,sans-serif}
+.situationActions button[hidden]{display:none}
+@media (max-width:700px), (pointer:coarse) and (max-width:1000px){#controls .actions .situationButton{font-size:12px}.situationActions button{min-height:40px}}
+</style></head><body><main id="stage" aria-label="Fish Tank 2.0"><canvas id="tank" width="640" height="480"></canvas><canvas id="pulseCanvas" width="640" height="480" aria-hidden="true"></canvas><div id="panel" hidden><img id="title" class="art" alt="Fish Tank 2.0"><div id="controls"><div id="colors"><input type="color" id="dom" title="Dominant Color" aria-label="Dominant Color"><label for="dom">Dominant Color</label><input type="color" id="bg" title="Background Color" aria-label="Background Color"><label for="bg">Background Color</label><div id="drawingToggles"><label id="trailsLabel"><input type="checkbox" id="trails" autocomplete="off"> trails</label><label id="strokeLabel"><input type="checkbox" id="stroke" autocomplete="off"> stroke</label><label id="pulsesLabel"><input type="checkbox" id="pulses" autocomplete="off"> pulses</label></div></div><div class="sliders" id="sliders"></div><div class="actions"><button id="randomize" aria-label="Randomize parameters" title="Randomize all parameters"></button><button id="recordAudio" aria-label="Record audio" title="Record stereo WAV" aria-pressed="false"></button><button id="savePNG" aria-label="Save image as PNG" title="Save image as PNG"></button><button id="audioEnable" aria-pressed="false" aria-label="Enable sound" title="Enable sound"></button><button id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"></button><button id="shareSituation" class="situationButton" title="Copy a shareable situation code">Share</button><button id="restoreSituation" class="situationButton" title="Restore a situation code">Restore</button><button id="mobilePause" class="mobile-only" aria-label="Pause or resume">Pause</button></div></div><section id="audioPanel" aria-label="Sound controls" hidden><header><strong>Sound</strong><output id="audioStatus" aria-live="polite">Click to start sound</output></header><div id="audioGrid" class="sliders"></div><div class="actions"><button id="audioClose" aria-label="Close sound controls"></button></div></section><dialog id="situationDialog" aria-labelledby="situationHeading"><form method="dialog"><header id="situationHeading">Situation code</header><label for="situationCode" id="situationHint">Copy this code to share the current settings.</label><textarea id="situationCode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div id="situationMessage" role="status" aria-live="polite"></div><div class="situationActions"><button id="copySituation" type="button">Copy</button><button id="applySituation" type="button">Apply</button><button id="closeSituation" type="submit">Close</button></div></form></dialog></div><div id="paused" hidden>paused</div><div id="recordingIndicator" hidden><span class="recDot" aria-hidden="true"></span><span id="recordingTime">Starting…</span><button id="stopRecordingBtn" type="button" aria-label="Stop recording and save WAV">Stop</button></div><section id="help" aria-label="Fish Tank introduction and help"><svg id="introDefinitions" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><image id="helpOriginal" x="0" y="0" width="425" height="112"/><g id="introTile0">
 <rect width="81" height="74" fill="#f3f3f1"/>
 <g stroke="#21182a" stroke-width="1.15" stroke-linejoin="miter">
 <path fill="#124b38" d="M0 5 15 11 0 23Z"/>
@@ -432,7 +443,7 @@ function cancelUIIdle(){
 }
 function checkUIIdle(){
  uiIdleTimer=null;
- if(!running||panel.hidden||uiHeldPointers.size)return;
+ if(!running||panel.hidden||uiHeldPointers.size||$('situationDialog').open)return;
  const remaining=UI_IDLE_MS-(performance.now()-lastUIActivity);
  if(remaining>0){uiIdleTimer=setTimeout(checkUIIdle,remaining);return;}
  panel.classList.add('ui-idle');panel.inert=true;
@@ -440,7 +451,7 @@ function checkUIIdle(){
 function noteUIActivity(){
  if(!running||panel.hidden||panel.classList.contains('ui-idle'))return;
  lastUIActivity=performance.now();
- if(uiIdleTimer===null&&!uiHeldPointers.size)uiIdleTimer=setTimeout(checkUIIdle,UI_IDLE_MS);
+ if(uiIdleTimer===null&&!uiHeldPointers.size&&!$('situationDialog').open)uiIdleTimer=setTimeout(checkUIIdle,UI_IDLE_MS);
 }
 function showPanel(){
  panel.hidden=false;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='default';noteUIActivity();noteCursorActivity();
@@ -515,7 +526,7 @@ function soundShortcut(key,time){
  return true;
 }
 document.addEventListener('keydown',e=>{
- if(!running||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(!running||$('situationDialog').open||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  if(e.key==='Escape'&&!$('help').hidden){$('help').hidden=true;return;}
  if(!$('help').hidden){soundKeyCount=0;return;}
  const wasIdle=panel.classList.contains('ui-idle')||panel.hidden;
@@ -741,6 +752,94 @@ function randomizeSituation(){
  syncDrawingToggles();colors();newSituation();draw();
 }
 $('randomize').onclick=randomizeSituation;
+const CODE_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const CODE_FIELDS=[
+ ['rotation',1,0,20],['orbit',1,0,20],['change',1,0,100],['size',1,7,80],
+ ['gravity',1,0,100],['movement',1,0,200],['trailDuration',100,.1,21],
+ ['num',1,1,1000],['opacity',100,.01,100]
+];
+const CODE_AUDIO=[
+ ['low',1,30,8000],['high',1,30,8000],['harmonicity',1,0,100],['decay',100,.03,5],
+ ['modes',1,2,12],['density',1,0,100],['encounterVoices',1,2,256],['eventRate',1,1,500],['master',1,0,100]
+];
+const situationListener={x:.5,y:.5};
+const CODE_BYTES=1+2*(CODE_FIELDS.length+CODE_AUDIO.length)+6+1+4+2;
+function codeChecksum(bytes,end=bytes.length){
+ let crc=65535;for(let i=0;i<end;i++){crc^=bytes[i]<<8;for(let k=0;k<8;k++)crc=((crc<<1)^((crc&32768)?0x1021:0))&65535;}return crc;
+}
+function encodeCodeBytes(bytes){
+ let out='',bits=0,value=0;for(const byte of bytes){value=(value<<8)|byte;bits+=8;while(bits>=6){bits-=6;out+=CODE_ALPHABET[(value>>bits)&63];}}
+ if(bits)out+=CODE_ALPHABET[(value<<(6-bits))&63];return out;
+}
+function decodeCodeBytes(code){
+ const str=code.trim().replace(/\s/g,'');if(!str.startsWith('FT1-'))throw Error('Unknown situation code version.');
+ const data=str.slice(4);if(data.length!==Math.ceil(CODE_BYTES*8/6))throw Error('Incorrect code length.');
+ let value=0,bits=0,pos=0;const bytes=new Uint8Array(CODE_BYTES);
+ for(const ch of data){const n=CODE_ALPHABET.indexOf(ch);if(n<0)throw Error('Invalid character in situation code.');value=(value<<6)|n;bits+=6;if(bits>=8){bits-=8;bytes[pos++]=(value>>bits)&255;}}
+ if(pos!==CODE_BYTES||encodeCodeBytes(bytes)!==data)throw Error('Invalid situation code.');
+ return bytes;
+}
+function encodeSituation(visual,audio,point){
+ const bytes=new Uint8Array(CODE_BYTES),v=new DataView(bytes.buffer);let pos=0;
+ bytes[pos++]=1;
+ for(const [fields,obj] of [[CODE_FIELDS,visual],[CODE_AUDIO,audio]])for(const [key,scale] of fields){v.setUint16(pos,Math.round(obj[key]*scale));pos+=2;}
+ for(const key of ['dominant','background']){const hex=parseInt(visual[key].slice(1),16);bytes[pos++]=hex>>16;bytes[pos++]=hex>>8;bytes[pos++]=hex;}
+ bytes[pos++]=(visual.trails?1:0)|(visual.stroke?2:0)|(visual.pulses?4:0)|(visual.spin<0?8:0)|(visual.orbital<0?16:0);
+ for(const axis of ['x','y']){v.setUint16(pos,Math.round(point[axis]*65535));pos+=2;}
+ v.setUint16(pos,codeChecksum(bytes,pos));
+ return 'FT1-'+encodeCodeBytes(bytes);
+}
+function decodeSituation(code){
+ const bytes=decodeCodeBytes(code),v=new DataView(bytes.buffer);let pos=0;
+ if(bytes[pos++]!==1||v.getUint16(CODE_BYTES-2)!==codeChecksum(bytes,CODE_BYTES-2))throw Error('Invalid or damaged situation code.');
+ const visual={},audio={},point={};
+ for(const [fields,obj] of [[CODE_FIELDS,visual],[CODE_AUDIO,audio]])for(const [key,scale,min,max] of fields){
+  const value=v.getUint16(pos)/scale;pos+=2;
+  if(value<min||value>max)throw Error('Invalid '+key+' in situation code.');
+  obj[key]=value;
+ }
+ if(visual.trailDuration>20&&visual.trailDuration!==21)throw Error('Invalid trail duration.');
+ if(audio.low>audio.high||audio.encounterVoices%2)throw Error('Invalid audio range.');
+ for(const key of ['dominant','background']){const n=(bytes[pos++]<<16)|(bytes[pos++]<<8)|bytes[pos++];visual[key]='#'+n.toString(16).padStart(6,'0');}
+ const flags=bytes[pos++];if(flags&224)throw Error('Unsupported situation flags.');
+ Object.assign(visual,{trails:!!(flags&1),stroke:!!(flags&2),pulses:!!(flags&4),spin:flags&8?-1:1,orbital:flags&16?-1:1});
+ for(const axis of ['x','y']){point[axis]=v.getUint16(pos)/65535;pos+=2;}
+ return {visual,audio,point};
+}
+function applySituation(data){
+ // Decoding and validation finish before changing any live state.
+ const {visual,audio,point}=data;
+ Object.assign(s,visual);Object.assign(audioSettings,audio);Object.assign(situationListener,point);
+ for(const [key] of CODE_FIELDS){const el=$(key);el.value=key==='trailDuration'?trailPosition(s[key]):s[key];el.dispatchEvent(new Event('input'));}
+ const hzPosition=hz=>Math.round(1600*Math.log(hz/30)/Math.log(8000/30));
+ const low=$('audio-low'),high=$('audio-high');low.value=hzPosition(audio.low);high.value=hzPosition(audio.high);
+ // Set a non-crossing pair before dispatching range events.
+ if(Number(low.value)>=Number(high.value)){if(Number(high.value)<1600)high.value=Number(low.value)+1;else low.value=Number(high.value)-1;}
+ low.dispatchEvent(new Event('input'));high.dispatchEvent(new Event('input'));
+ for(const [key] of CODE_AUDIO){if(key==='low'||key==='high')continue;const el=$('audio-'+key);el.value=audio[key];el.dispatchEvent(new Event('input'));}
+ for(const [key,direction] of [['rotation',s.spin],['orbit',s.orbital]]){const icon=$(key).parentElement.querySelector('.dir img');if(icon)icon.style.transform='scaleX('+direction+')';}
+ syncDrawingToggles();colors();newSituation();draw();
+}
+function openSituation(mode){
+ const dialog=$('situationDialog'),field=$('situationCode'),share=mode==='share';
+ $('situationHeading').textContent=share?'Share situation':'Restore situation';
+ $('situationHint').textContent=share?'Copy this code to share the current settings.':'Paste a situation code and press Apply.';
+ $('copySituation').hidden=!share;$('applySituation').hidden=share;field.readOnly=share;
+ field.value=share?encodeSituation(s,audioSettings,situationListener):'';
+ $('situationMessage').textContent='';cancelUIIdle();dialog.showModal();field.focus();if(share)field.select();
+}
+$('shareSituation').onclick=()=>openSituation('share');
+$('restoreSituation').onclick=()=>openSituation('restore');
+$('copySituation').onclick=async()=>{
+ const field=$('situationCode');field.focus();field.select();
+ try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(field.value);$('situationMessage').textContent='Copied.';}
+ catch{try{if(!document.execCommand('copy'))throw Error('Copy unavailable');$('situationMessage').textContent='Copied.';}catch{$('situationMessage').textContent='Code selected. Press Ctrl+C or use Copy.';}}
+};
+$('applySituation').onclick=()=>{
+ try{applySituation(decodeSituation($('situationCode').value));$('situationDialog').close();}catch(err){$('situationMessage').textContent=String(err.message||err);}
+};
+$('situationDialog').addEventListener('close',()=>{noteUIActivity();noteCursorActivity();});
+
 function showAudio(open){$('audioPanel').hidden=!open;if(open)showPanel();}
 $('audioClose').onclick=()=>showAudio(false);
 function audioActive(){return audioEnabled&&ac&&ac.state==='running'&&!paused&&!document.hidden;}
