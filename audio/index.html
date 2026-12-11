@@ -643,7 +643,7 @@ function fit(){
 
 /* Native synthesis. No samples or external dependencies. */
 const audioSettings={low:30,high:8000,harmonicity:0,decay:5,modes:8,density:100,encounterVoices:256,eventRate:250,master:80};
-let ac=null,recordOutput=null,masterBus=null,synthBus=null,reverb=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
+let ac=null,recordOutput=null,masterBus=null,synthBus=null,reverb=null,trailDelay=null,modalNode=null,modalReady=false,nextVoiceId=1,audioEnabled=false,audioBusy=false,lastAudioTick=-Infinity,eventTokens=1,lastTokenTime=0,encounterPool=[];
 const ag=$('audioGrid');
 Object.assign(assets,{"audio_sound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdElEQVR4nM2SQQ7AIAgEd5u+tbypftYeSJCi8dIGnYOBDQZcYa0VWZD07Y60xj2nT0habAP2YhhfUzsn1zeCAO77AiBSNPAEUdOPosXNcy21+K/HTXj9tx8qof0ee26GwxngP8L0oTgkVAbariUjUlZ6vpIHrpRReocNRx0AAAAASUVORK5CYII=","audio_on":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAhklEQVR4nM2S0Q6AIAhFu81vlW/Sn7UHNsauWCtbdh6c6QkYgtbaNgeAZ0H2ycQzxLkB6Gobf06OmV6jk5A0ugZQSraNabUKOSJVTSvFPqlczk2qYuF8XE3jtf5HdS41jZxGRc0QJuv536y9CPXfc6/n/snDOSgl01ic9J/H8jNE6sr3XskBsK84tKBp7TMAAAAASUVORK5CYII=","audio_off":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAjElEQVR4nMVSQQ7AIAgri2+VN8Fn3YGkIeiWHbbZGGNrAYPIGANvQ0SepD1eL/wcBwARIY8zd14VpehXsdlWFAAtiLvOKcx6KUPFrFMvsWZd1cPJcNKccNHz8GV3VnLe7LlXVJ2LYptrf4H5Tdg/az8j2o7oeUxH8GVzbrCMLWKm2VaH8Deo+s7/3okTl+BCXWLtjxoAAAAASUVORK5CYII=","audio_close":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAMCAIAAABwYwMkAAAAdklEQVR4nM2SUQrAMAhDzdhZ55nWy3YfA3E2FAtl7fuSaLUGUWuVBACSlXmOue2GOKkKwOKwLk3lxV2AiNz35SXVEhQTQ4qKtElbo1q450O84y323fsPJ8z2I/1+rRmBze7ceyjf79MULe40Mcit/YNqWen5Sh5Kz0oPUNX7jQAAAABJRU5ErkJggg=="});
 $('audioClose').append(art('audio_close','close'));
@@ -789,6 +789,33 @@ function updateReverb(now){
   smooth(line.filter.frequency,Math.min(room.cutoff,ac.sampleRate*.44),now,.08);
  }
 }
+// A shared stereo echo, allocated only when Trails is first enabled.
+function trailEchoSettings(duration){
+ const seconds=duration>=21?30:clamp(duration,.1,20);
+ const interval=clamp(.18*Math.sqrt(seconds),.04,.95);
+ return {seconds,interval,feedback:Math.min(.88,Math.pow(.01,interval/seconds))};
+}
+function makeTrailDelay(input,output){
+ const send=ac.createGain(),delay=ac.createDelay(1),filter=ac.createBiquadFilter(),feedback=ac.createGain(),wet=ac.createGain();
+ send.gain.value=0;feedback.gain.value=0;wet.gain.value=.65;
+ delay.delayTime.value=.18;filter.type='lowpass';filter.frequency.value=Math.min(5200,ac.sampleRate*.4);filter.Q.value=-3.1;
+ input.connect(send);send.connect(delay);delay.connect(filter);
+ filter.connect(feedback);feedback.connect(delay);filter.connect(wet);wet.connect(output);
+ return {send,delay,feedback,enabled:false,duration:null};
+}
+function updateTrailDelay(now){
+ if(!trailDelay){if(!s.trails)return;trailDelay=makeTrailDelay(synthBus,masterBus);}
+ const state=trailDelay;
+ if(state.enabled!==s.trails){
+  state.enabled=s.trails;smooth(state.send.gain,state.enabled?.8:0,now,.025);
+ }
+ // Close the input on disable; let the existing echoes die away.
+ if(!state.enabled||state.duration===s.trailDuration)return;
+ state.duration=s.trailDuration;
+ const echo=trailEchoSettings(state.duration);
+ smooth(state.delay.delayTime,echo.interval,now,.055);
+ smooth(state.feedback.gain,echo.feedback,now,.055);
+}
 function makeAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported');
  ac=new AC({latencyHint:'interactive'});masterBus=ac.createGain();masterBus.gain.value=0;
@@ -796,7 +823,7 @@ function makeAudio(){
  const limiter=ac.createWaveShaper();const curve=new Float32Array(4097);
  for(let i=0;i<curve.length;i++)curve[i]=.88*Math.tanh((2*i/(curve.length-1)-1)/.88);
  limiter.curve=curve;limiter.oversample='none';
- synthBus=ac.createGain();reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);
+ synthBus=ac.createGain();reverb=makeReverb(synthBus,masterBus);updateReverb(ac.currentTime);updateTrailDelay(ac.currentTime);
  masterBus.connect(compressor);compressor.connect(limiter);limiter.connect(ac.destination);recordOutput=limiter;
 }
 function nativeFallback(reason){
@@ -1068,7 +1095,7 @@ function updateAudio(t){
  if(t-lastAudioTick<40)return;lastAudioTick=t;
  const now=ac.currentTime;
  const active=audioActive();smooth(masterBus.gain,active?audioSettings.master/100:0,now,.035);
- updateReverb(now);if(active)followColour(now);
+ updateReverb(now);updateTrailDelay(now);if(active)followColour(now);
  // Release idle oscillator banks after two seconds, even below the polyphony cap.
  for(let i=encounterPool.length-1;i>=0;i--){const v=encounterPool[i];if(v.until<=now&&(i>=effectiveVoiceLimit()||now-v.until>2)){destroyVoice(v);encounterPool.splice(i,1);}}
 }
