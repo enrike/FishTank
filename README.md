@@ -60,7 +60,7 @@ Fish Tank is licensed under the GNU General Public License, version 3 or (at you
 
 ## Audiovisual relationships
 
-Stroke hardens the attack and brightens upper modes; low Transparency damps high partials. Rotation modulates amplitude, Orbit adds stereo motion, Gravity couples pitch to a nearby object's resonant characteristics, Change Rate modulates partial spacing, and Dominant Color biases the spectral family. Collision history changes each object's acoustic memory and exchanges timbre between contacting objects. Quiet proximity excitation is limited to 7.5 events per second and shares existing voice and event budgets. **Listen** lets you place the virtual listening point by clicking the background; the point is included in Share/Restore codes. The sound engine uses smooth spatial and pitch updates, with the same relationships in native and worklet modes.
+Stroke hardens the attack and brightens upper modes; low Transparency damps high partials. Rotation modulates amplitude, Orbit adds stereo motion, Gravity couples pitch to a nearby object's resonant characteristics, Change Rate modulates partial spacing, and Dominant Color biases the spectral family. Collision history changes each object's acoustic memory and exchanges timbre between contacting objects. Quiet proximity excitation is limited to 7.5 events per second and shares existing voice and event budgets. The virtual listening point is included in Share/Restore codes. The Listen control is hidden in the current interface; the listening-point implementation is retained. The sound engine uses smooth spatial and pitch updates, with the same relationships in native and worklet modes.
 
 ## Spectral freeze
 
