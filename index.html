@@ -650,7 +650,7 @@ function step(){let g=s.gravity/100,orbit=s.orbit/20,rate=s.change/100,movement=
  if(sorted)near=nearestSorted(o);else{for(let j=0;j<objects.length;j++){if(i===j)continue;let p=objects[j],dx=p.x-o.x,dy=p.y-o.y,spatial=dx*dx+dy*dy;if(spatial>=best)continue;let dr=p.color[0]-o.color[0],dg=p.color[1]-o.color[1],db=p.color[2]-o.color[2],d=spatial+(dr*dr+dg*dg+db*db)*.6;if(d<best){best=d;near=p}}}
  o.near=near;
  if(near){let dx=near.x-o.x,dy=near.y-o.y,d=Math.max(12,Math.hypot(dx,dy));let pull=g*.08*(d>45?1:-.7);o.vx+=dx/d*pull-dy/d*orbit*.055*s.orbital;o.vy+=dy/d*pull+dx/d*orbit*.055*s.orbital;}o.phase+=.012*o.orbit;o.vx+=Math.cos(o.phase)*.018;o.vy+=Math.sin(o.phase)*.018;o.vx*=.993;o.vy*=.993;let speed=Math.hypot(o.vx,o.vy),max=1.1+g*1.6+orbit*1.5;if(speed>max){o.vx*=max/speed;o.vy*=max/speed}o.x+=o.vx*movement;o.y+=o.vy*movement;if(o.x<-40)o.x=W+40;if(o.x>W+40)o.x=-40;if(o.y<-40)o.y=H+40;if(o.y>H+40)o.y=-40;o.angle+=s.rotation*.003*o.spin*s.spin;if(rate>0){o.next-=rate;if(o.next<=0){o.target=randomColor();o.next=rand(15,85)}o.color=o.color.map((v,k)=>v+(o.target[k]-v)*rate*.025)}if(sorted)repairNeighbourOrder(o);
- }proximityTick();}
+ }}
 function objectFill(o){
  const r=Math.round(o.color[0]),g=Math.round(o.color[1]),b=Math.round(o.color[2]),key=(r<<16)|(g<<8)|b;
  if(o.fillKey!==key){o.fillKey=key;o.fillCSS='rgb('+r+','+g+','+b+')';}
@@ -695,7 +695,7 @@ function drawPulses(){
 }
 function frame(t){
  let dt=last?Math.min(100,t-last):0;last=t;
- if(running&&!paused){pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();if(encounterActive()||s.pulses)scanCollisions();else collisionContacts=null;acc-=1000/30;}draw(dt);if(s.pulses||rings.length)drawPulses();}
+ if(running&&!paused){pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();if(encounterActive()||s.pulses)scanCollisions();else{collisionContacts=null;resetProximity();}acc-=1000/30;}draw(dt);if(s.pulses||rings.length)drawPulses();}
  else if(dirty){draw();drawPulses();}
  updateAudio(t);requestAnimationFrame(frame);
 }
@@ -733,7 +733,7 @@ let collisionContacts=null;
 const contactSets=[new Set(),new Set()],collisionShapeCache=new WeakMap(),collisionShapes=[];
 const collisionIds=new WeakMap();let nextCollisionId=1;
 function collisionId(o){if(!collisionIds.has(o))collisionIds.set(o,nextCollisionId++);return collisionIds.get(o);}
-function resetContacts(){collisionContacts=null;contactSets[0].clear();contactSets[1].clear();collisionShapes.length=0;}
+function resetContacts(){collisionContacts=null;contactSets[0].clear();contactSets[1].clear();collisionShapes.length=0;resetProximity();}
 function encounterActive(){return audioActive()&&audioSettings.master>0;}
 function audioRange(key,label,min,max,step,suffix='',parent=ag){
  const el=document.createElement('div');el.className='param';
@@ -832,7 +832,11 @@ const CODE_AUDIO=[
  ['modes',1,2,12],['density',1,0,100],['encounterVoices',1,2,256],['eventRate',1,1,500],['master',1,0,100]
 ];
 const situationListener={x:.5,y:.5};
-let placingListener=false,listenerMarkerTimer=0,proximityCounter=0;
+let placingListener=false,listenerMarkerTimer=0;
+const PROXIMITY_DISTANCE=30,PROXIMITY_REARM=34,PROXIMITY_GAP=.75;
+let proximityCounter=0,proximityContacts=null,nextProximityTime=0;
+const proximitySets=[new Set(),new Set()];
+function resetProximity(){proximityContacts=null;proximityCounter=0;proximitySets[0].clear();proximitySets[1].clear();}
 function setListenerPlacement(on){
  placingListener=on;$('listenBtn').setAttribute('aria-pressed',String(on));
  stageUI.classList.toggle('placing-listener',on);
@@ -854,20 +858,49 @@ function exchangeTimbre(a,b){
  a.memory=Math.min(1,a.memory+.035*(1-a.memory));
  b.memory=Math.min(1,b.memory+.035*(1-b.memory));
 }
-function proximityTick(){
- if(++proximityCounter%4!==0||!encounterActive()||objects.length<2||!canAcceptEncounter(1))return;
- // Reserve most of the shared voice budget for actual impacts.
- const limit=Math.min(12,Math.floor(effectiveVoiceLimit()/4));
- if(encounterPool.filter(v=>v.proximity&&v.until>ac.currentTime).length>=limit)return;
- // Reuse nearest neighbours: at most 7.5 quiet extra events/s.
- for(let i=0;i<Math.min(16,objects.length);i++){
-  const o=objects[Math.floor(Math.random()*objects.length)],p=o.near;
-  if(!p||p===o)continue;
-  const d=Math.hypot(p.x-o.x,p.y-o.y),edge=26*(o.scale+p.scale);
-  if(d>edge+70||ac.currentTime-(o.lastProximity??-Infinity)<.6)continue;
-  if(polygonsTouch(collisionShape(o),collisionShape(p)))continue;
-  o.lastProximity=ac.currentTime;playEncounter([o],1.2,true);break;
+// Exact boundary distance for disjoint convex polygons (CSS pixels).
+function pointSegmentDistanceSq(p,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
+ const t=den?clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/den,0,1):0;
+ const x=p[0]-a[0]-t*dx,y=p[1]-a[1]-t*dy;
+ return x*x+y*y;
+}
+function polygonsWithinDistance(a,b,distance){
+ const max=distance*distance;
+ for(let i=0;i<a.points.length;i++)for(let j=0;j<b.points.length;j++){
+  const ap=a.points[i],aq=a.points[(i+1)%a.points.length];
+  const bp=b.points[j],bq=b.points[(j+1)%b.points.length];
+  if(pointSegmentDistanceSq(ap,bp,bq)<=max||pointSegmentDistanceSq(bp,ap,aq)<=max)return true;
  }
+ return false;
+}
+function proximityTick(shapes,collisions){
+ if(!encounterActive()){resetProximity();return;}
+ if(++proximityCounter%4!==0&&proximityContacts!==null)return;
+ const previous=proximityContacts,current=previous===proximitySets[0]?proximitySets[1]:proximitySets[0];
+ current.clear();
+ const now=ac.currentTime;
+ // One proximity voice at a time, then a short rest; leave collisions independent.
+ const ready=previous!==null&&now>=nextProximityTime&&effectiveVoiceLimit()>=4&&canAcceptEncounter(1)&&!encounterPool.some(v=>v.proximity&&v.until>now);
+ let candidate=null,seen=0;
+ for(let i=0;i<shapes.length;i++){
+  const a=shapes[i];
+  for(let j=i+1;j<shapes.length;j++){
+   const b=shapes[j];if(b.minX>a.maxX+PROXIMITY_REARM)break;
+   const lo=Math.min(a.id,b.id),hi=Math.max(a.id,b.id),key=hi<67108864?hi*(hi-1)/2+lo:lo+':'+hi;
+   const wasNear=previous!==null&&previous.has(key),radius=wasNear?PROXIMITY_REARM:PROXIMITY_DISTANCE;
+   const dx=Math.max(0,b.minX-a.maxX,a.minX-b.maxX),dy=Math.max(0,b.minY-a.maxY,a.minY-b.maxY);
+   if(dx*dx+dy*dy>radius*radius)continue;
+   const touching=collisions.has(key);
+   if(!touching&&!polygonsWithinDistance(a,b,radius))continue;
+   current.add(key);
+   // A pair must leave the zone before it can sound again. Contact itself
+   // remains a separate percussive event, and separating from it is not an entry.
+   if(ready&&!wasNear&&!touching&&Math.random()<1/++seen)candidate=Math.random()<.5?a.o:b.o;
+  }
+ }
+ proximityContacts=current;
+ if(candidate)playEncounter([candidate],1.2,true);
 }
 function spatialSound(o){
  const dx=(o.x/Math.max(W,1)-situationListener.x),dy=(o.y/Math.max(H,1)-situationListener.y);
@@ -1221,7 +1254,7 @@ function clearPartials(v,now){
  for(const p of v.partials){p.gain.gain.cancelScheduledValues(now);p.gain.gain.setValueAtTime(0,now);}
 }
 function stopAudio(){
- audioEnabled=false;if(ac)releaseFreeze(ac.currentTime);if(!s.pulses)resetContacts();
+ audioEnabled=false;resetProximity();if(ac)releaseFreeze(ac.currentTime);if(!s.pulses)resetContacts();
  if(ac&&masterBus){let t=ac.currentTime;masterBus.gain.cancelScheduledValues(t);smooth(masterBus.gain,0,t,.015);
  if(modalReady)modalNode.port.postMessage({type:'release'});
  for(const v of encounterPool){if(v.amp){v.amp.gain.cancelScheduledValues(t);smooth(v.amp.gain,0,t,.015);}v.until=t+.09;v.source=null;v.followModes=null;}
@@ -1242,7 +1275,7 @@ async function startAudio(){
   await withTimeout(ac.resume(),3500,'Audio blocked — click On again');
   if(ac.state!=='running')throw Error('Audio context did not start');
   if(!dspAttempted){dspAttempted=true;await setupModal();}
-  audioEnabled=true;clearAutoStart();eventTokens=burstCapacity();lastTokenTime=ac.currentTime;lastAudioTick=-Infinity;
+  audioEnabled=true;resetProximity();clearAutoStart();eventTokens=burstCapacity();lastTokenTime=ac.currentTime;lastAudioTick=-Infinity;
   if(!s.pulses)resetContacts();
   updateAudioButton();$('audioStatus').textContent=modalReady?'Sound on · DSP':'Sound on · native';
  }catch(err){
@@ -1506,6 +1539,7 @@ function scanCollisions(){
  collisionContacts=current;
  for(let i=candidates.length-1;i>=0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
  for(const [a,b] of candidates){if(!encounterActive()||!canAcceptEncounter(2))break;playEncounter([a,b],Math.hypot(a.vx-b.vx,a.vy-b.vy)*s.movement/100);}
+ proximityTick(shapes,current);
 }
 // Original designed modal spectrum: not a physical membrane solver.
 // Geometry sets spacing; RGB sets pitch, excitation spectrum and damping.
@@ -1552,9 +1586,9 @@ function scheduleModal(v,source,relative,limit,now,t,proximity=false){
  const {modes,pan,geo}=modalSpectrum(source);
  if(!modes.length){v.source=null;v.followModes=null;v.until=now;v.modeCount=0;return;}
  const level=collisionLevel(geo,relative,limit)*(proximity?.25:1);
- const spatial=spatialSound(source),attack=proximity?.35+.30*geo.size:s.stroke?.001:.002+.002*(1-geo.size);
+ const spatial=spatialSound(source),attack=proximity?1.2+.6*geo.size:s.stroke?.001:.002+.002*(1-geo.size);
  // Proximity voices swell and dissolve; impact envelopes remain percussive.
- if(proximity)for(const mode of modes)mode.decay=attack+clamp(1.8+mode.decay*.7,1.8,5);
+ if(proximity)for(const mode of modes)mode.decay=attack+clamp(1.5+mode.decay*.5,1.5,2.8);
  v.proximity=proximity;
  v.source=source;v.colourPitch=colourFeatures(source).pitch;v.followRatio=1;v.followSpread=0;v.followPan=spatial.pan;v.followGain=spatial.gain;v.coupling=couplingRatio(source);v.start=t;
  v.pitchSpan=.25*Math.log(audioSettings.high/audioSettings.low);
@@ -1562,6 +1596,7 @@ function scheduleModal(v,source,relative,limit,now,t,proximity=false){
  v.maxRatio=Math.min(audioSettings.high/modes[0].frequency,ac.sampleRate*.439/Math.max(...modes.map(m=>m.frequency)));
  v.followModes=modes;
  v.end=t+Math.max(...modes.map(m=>m.decay));
+ if(proximity)nextProximityTime=v.end+PROXIMITY_GAP;
  if(modalReady&&v.id!==undefined){
   const tail=Math.max(.03,...modes.map(m=>m.decay));
   modalNode.port.postMessage({type:'strike',id:v.id,start:Math.round(t*ac.sampleRate),pan,spatialGain:spatial.gain,attack,proximity,modes:modes.map(m=>({frequency:m.frequency,decay:m.decay,peak:level*m.weight}))});
