@@ -1170,7 +1170,9 @@ document.addEventListener('visibilitychange',()=>{if(ac&&audioEnabled){smooth(ma
 window.addEventListener('resize',fit);fit();randomizeColours();colors();syncDrawingToggles();newSituation();draw();
 window.addEventListener('pageshow',syncDrawingToggles);
 showAudio(false);
-$('start').onclick=()=>{
+$('start').onclick=e=>{
+ // Do not let the introductory click also toggle the running interface.
+ e.stopPropagation();
  if(running)return;
  running=true;paused=false;last=0;acc=0;
  $('help').hidden=true;$('start').hidden=true;showPanel();showAudio(false);
