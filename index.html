@@ -250,8 +250,8 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 /* Compact, centered introduction; independent of the simulation layout. */
 #introDefinitions{position:absolute;width:0;height:0;pointer-events:none}
 #help{grid-template-rows:auto auto auto;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;align-items:center;gap:clamp(14px,4vh,28px);padding:16px;overflow:auto}
-#helpArt{display:block;grid-row:1;width:380px;max-width:100%;height:auto;max-height:34vh;align-self:center}
-#helpArtPortrait{display:none;grid-row:1;width:250px;max-width:100%;height:auto;max-height:36vh}
+#helpArt{display:block;grid-row:1;width:min(480px,151.78vh);max-width:100%;height:auto;align-self:center}
+#helpArtPortrait{display:none;grid-row:1;width:min(310px,87.5vh);max-width:100%;height:auto}
 #help #history{grid-row:2;align-self:center;width:350px;max-width:100%;font:10px/1.5 Verdana,Arial,sans-serif;margin:0}
 #help #start{grid-row:3;align-self:center;margin:0}
 @media (orientation:portrait) and (max-width:700px){
@@ -264,7 +264,8 @@ button{appearance:none;-webkit-appearance:none;-moz-appearance:none;border-radiu
 }
 @media (max-height:350px){
  #help{gap:8px;padding:8px 12px}
- #helpArt,#helpArtPortrait{max-height:32vh}
+ #helpArt{width:min(480px,121.42vh)}
+ #helpArtPortrait{width:min(310px,66.66vh)}
  #help #start{margin:0}
 }
 /* Idle fade is opacity only: no bitmap scaling or layout changes. */
