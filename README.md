@@ -2,6 +2,8 @@
 
 An interactive generative graphics application originally developed in Macromedia Director in 2001, reconstructed from its Shockwave `.dcr` file for modern browsers using HTML5 Canvas and vanilla JavaScript.
 
+Project website: [ixi-audio.net](https://www.ixi-audio.net/).
+
 ## Getting started
 
 Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. The screen contains the original artwork, the original Start bitmap button, and a short historical note. On narrow portrait screens the original lettering sits above the three thumbnails in a compact centered layout. No installation, server, plugins, external libraries or internet connection are required.
@@ -25,6 +27,8 @@ The controls, title and advanced sound panel fade out after five seconds of inac
 
 - **Rec / Stop:** record the final stereo output, including reverberation, master volume and limiting, then download an uncompressed 16-bit PCM WAV at the audio context sample rate. A persistent red recording indicator displays captured duration and a separate Stop button remains accessible when the main controls fade out. Recording is active only between button presses and automatically saves at a 256 MiB memory limit (roughly 23 minutes at 48 kHz). AudioWorklet capture falls back to native ScriptProcessor where needed. No microphone or external service is used.
 - **PNG:** download the current canvas as a PNG image at its native pixel resolution, including accumulated trails and visible pulses but excluding interface controls.
+
+The **Help** bitmap button opens a translucent reference guide in English, Spanish and Basque. The Share/Restore dialog uses the same translucent background as the control panel. The introductory screen links to the project website, source repository and GPL license.
 
 ## Sound engine
 
