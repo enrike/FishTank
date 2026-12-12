@@ -669,10 +669,14 @@ function noteUIActivity(){
 function showPanel(){
  panel.hidden=false;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='default';noteUIActivity();noteCursorActivity();
 }
+function hideControls(){
+ if(placingListener)setListenerPlacement(false);
+ cancelUIIdle();uiHeldPointers.clear();panel.hidden=true;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='default';
+}
 function toggleControls(){
  if(placingListener)setListenerPlacement(false);
  if(panel.hidden||panel.classList.contains('ui-idle'))showPanel();
- else{cancelUIIdle();uiHeldPointers.clear();panel.hidden=true;panel.inert=false;panel.classList.remove('ui-idle');c.style.cursor='default';}
+ else hideControls();
 }
 const stageUI=$('stage');
 let cursorIdleTimer=null,lastCursorActivity=0;
@@ -1344,7 +1348,7 @@ $('nativeShareSituation').onclick=async()=>{
  catch(err){if(err&&err.name==='AbortError')return;await copySituationField('situationLink','Link');}
 };
 $('applySituation').onclick=()=>{
- try{applySituation(decodeSituation(situationCodeFromInput($('restoreCode').value)));$('situationDialog').close();}catch(err){$('situationMessage').textContent=String(err.message||err);}
+ try{applySituation(decodeSituation(situationCodeFromInput($('restoreCode').value)));$('situationDialog').close();hideControls();}catch(err){$('situationMessage').textContent=String(err.message||err);}
 };
 $('morphIntoSituation').onclick=()=>{
  try{
