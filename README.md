@@ -8,6 +8,10 @@ Project website: [ixi-audio.net](https://www.ixi-audio.net/).
 
 Open [Fish Tank in your browser](https://enrike.github.io/FishTank/) or download [index.html](index.html) and open it locally. The original Help screen also serves as the introduction. Press **START** to begin the animation with the main controls visible and sound enabled. The screen contains the original artwork, the original Start bitmap button, and a short historical note. On narrow portrait screens the original lettering sits above the three thumbnails in a compact centered layout. No installation, server, plugins, external libraries or internet connection are required.
 
+## Install as an app (PWA)
+
+Open the hosted HTTPS version once while online. In Chrome or Edge on Android or desktop, use the browser’s Install app / Add to Home screen command. On iOS/iPadOS, use Safari’s Share > Add to Home Screen. Firefox for Android supports adding supported web apps to the home screen; desktop Firefox installation availability depends on the platform and browser version. Once the service worker has finished caching the application, FishTank can launch offline, including its built-in sound engine, animation and session codes. External websites linked from the intro still require connectivity. Online navigation checks for a newer HTML version before using the offline copy. No installation is required to use the original standalone HTML file.
+
 ## Controls
 
 - **Dominant Color:** choose the base colour of the animated polygons. Both color controls open the same full-spectrum HSV picker on mobile and desktop, with a saturation/brightness plane, hue strip, hex input and live preview. Dominant color edits shift the existing palette without regenerating the scene; background edits update the reverberation live.
