@@ -931,7 +931,7 @@ audioRange('density','Density',0,100,.01,'%');
 audioRange('encounterVoices','Polyphony',2,256,2);
 audioRange('eventRate','Event rate',1,500,.01,'/s');
 audioRange('modes','Resonant partials',2,12,1);
-const volumeControl=audioRange('master','Volume',0,100,.01,'%',$('sliders'));volumeControl.id='volumeControl';
+const volumeControl=audioRange('master','Volume',0,100,1,'%',$('sliders'));volumeControl.id='volumeControl';
 function randomizeRange(input){
  const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;
  const steps=Math.round((max-min)/step);
