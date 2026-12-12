@@ -645,7 +645,7 @@ function randomColor(){let d=rgb(s.dominant),mix=rand(.18,.95),noise=rand(35,150
 function scaleFor(o){return (7+(s.size-7)*o.rsize)/40}
 function makeObject(){let o={x:rand(0,W),y:rand(0,H),vx:rand(-1.1,1.1),vy:rand(-1.1,1.1),angle:rand(0,TAU),phase:rand(0,TAU),rsize:Math.random(),spin:rand(.35,1.5),orbit:rand(.35,1.2),color:randomColor(),target:randomColor(),next:rand(15,100),flip:Math.random()>.5?-1:1,skew:rand(-.35,.35)};o.scale=scaleFor(o);o.memory=0;o.timbre=Math.random()*.6+.2;o.near=null;return o}
 function syncCount(){while(objects.length<s.num)objects.push(makeObject());if(objects.length>s.num){const removed=new Set(objects.slice(s.num));for(let i=rings.length-1;i>=0;i--)if(removed.has(rings[i].object))rings.splice(i,1);}objects.length=s.num}
-function newSituation(){if(ac)releaseFreeze(ac.currentTime);objects=[];syncCount();resetContacts();rings.length=0;drawPulses();dirty=true;acc=0}
+function newSituation(){if(ac)releaseFreeze(ac.currentTime);objects=[];syncCount();resetContacts();resetDrawingSurfaces();dirty=true;acc=0}
 // One idle timer, independent of animation and audio processing.
 const UI_IDLE_MS=5000;
 let uiIdleTimer=null,lastUIActivity=0;
@@ -803,12 +803,34 @@ function objectFill(o){
  return o.fillCSS;
 }
 let trailFadeElapsed=0;
+// Clear in backing-store coordinates, independently of DPR and any
+// current drawing transform. Restore the logical coordinate transform.
+function paintBackground(alpha=1){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
+ ctx.fillStyle=s.background;ctx.fillRect(0,0,c.width,c.height);
+ ctx.globalAlpha=1;ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
+}
+function clearPulseSurface(){
+ pulseCtx.setTransform(1,0,0,1,0,0);
+ pulseCtx.globalAlpha=1;pulseCtx.globalCompositeOperation='source-over';
+ pulseCtx.clearRect(0,0,pulseCanvas.width,pulseCanvas.height);
+ pulseCtx.setTransform(pulseCanvas.width/W,0,0,pulseCanvas.height/H,0,0);
+ pulsePainted=false;
+}
+function resetDrawingSurfaces(){
+ // Reallocate both backing stores on a full scene reset. This also drops
+ // any retained GPU tiles, clips or other state from the previous scene.
+ c.width=c.width;pulseCanvas.width=pulseCanvas.width;
+ rings.length=0;pulseTime=0;pulseElapsed=0;trailFadeElapsed=0;
+ paintBackground();clearPulseSurface();
+}
 function trailFadeAlpha(elapsed,duration){return 1-Math.exp(-Math.log(100)*elapsed/(1000*duration));}
-function draw(dt=0){ctx.globalAlpha=1;if(!s.trails||dirty){ctx.fillStyle=s.background;ctx.fillRect(0,0,W,H);trailFadeElapsed=0;}else if(s.trailDuration<21){
+function draw(dt=0){ctx.globalAlpha=1;if(!s.trails||dirty){paintBackground();trailFadeElapsed=0;}else if(s.trailDuration<21){
  // Batch small alpha changes to reduce rounding errors on 8-bit canvases.
  trailFadeElapsed+=dt;
  if(trailFadeElapsed>=Math.min(100,s.trailDuration*20)){
-  ctx.fillStyle=s.background;ctx.globalAlpha=trailFadeAlpha(trailFadeElapsed,s.trailDuration);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;trailFadeElapsed=0;
+  paintBackground(trailFadeAlpha(trailFadeElapsed,s.trailDuration));trailFadeElapsed=0;
  }
 }else trailFadeElapsed=0;ctx.globalAlpha=clamp(s.opacity/100,0,1);ctx.lineJoin='miter';for(const o of objects){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle);ctx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);ctx.fillStyle=objectFill(o);ctx.fill(shape);if(s.stroke){ctx.strokeStyle='#151515';ctx.lineWidth=1/Math.max(.15,o.scale);ctx.stroke(shape);}ctx.restore()}ctx.globalAlpha=1;dirty=false;}
 const pulseCanvas=$('pulseCanvas'),pulseCtx=pulseCanvas.getContext('2d');const rings=[];const MAX_PULSE_MS=3000;let pulseTime=0,pulseElapsed=0;
@@ -820,7 +842,7 @@ function addPulse(o){
 }
 let pulsePainted=false;
 function drawPulses(){
- if(pulsePainted)pulseCtx.clearRect(0,0,W,H);pulsePainted=false;
+ if(pulsePainted)clearPulseSurface();
  if(!s.pulses||!rings.length)return;
  for(let i=rings.length-1;i>=0;i--){
   const p=rings[i],u=Math.max((pulseTime-p.start)/p.duration,(pulseElapsed-p.created)/MAX_PULSE_MS);
@@ -841,7 +863,7 @@ function drawPulses(){
 }
 function frame(t){
  let dt=last?Math.min(100,t-last):0;last=t;
- if(running&&!paused){advanceMorph(dt);pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();if(encounterActive()||s.pulses)scanCollisions();else{collisionContacts=null;resetProximity();}acc-=1000/30;}draw(dt);if(s.pulses||rings.length)drawPulses();}
+ if(running&&!paused){advanceMorph(dt);pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();if(encounterActive()||s.pulses)scanCollisions();else{collisionContacts=null;resetProximity();}acc-=1000/30;}draw(dt);if(s.pulses||rings.length||pulsePainted)drawPulses();}
  else if(dirty){draw();drawPulses();}
  updateAudio(t);requestAnimationFrame(frame);
 }
@@ -862,7 +884,7 @@ function fit(){
  if(W===oldW&&H===oldH&&c.width===Math.round(W*dpr)&&c.height===Math.round(H*dpr))return;
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
  ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
- pulseCanvas.width=c.width;pulseCanvas.height=c.height;pulseCtx.setTransform(c.width/W,0,0,c.height/H,0,0);rings.length=0;
+ pulseCanvas.width=c.width;pulseCanvas.height=c.height;clearPulseSurface();rings.length=0;trailFadeElapsed=0;
  for(const o of objects){o.x*=W/oldW;o.y*=H/oldH;}
  dirty=true;
 }
