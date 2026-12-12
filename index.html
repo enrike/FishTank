@@ -845,9 +845,41 @@ function addPulse(o){
  rings.push({object:o,outline,radius,color:o.color.slice(),start:pulseTime,created:pulseElapsed,duration:1000*resonanceDuration(o)*movementRate()});
 }
 let pulsePainted=false;
+// Draw the proximity outline on the transient overlay, never in the trails.
+function proximityEnvelope(voice,now){
+ const age=now-voice.start,attack=voice.visualAttack;
+ if(age<=0||now>=voice.end||!(attack>0))return 0;
+ let total=0;
+ for(const mode of voice.followModes||[]){
+  const envelope=age<attack?age/attack:Math.max(0,1-(age-attack)/Math.max(.001,mode.decay-attack));
+  total+=mode.weight*envelope;
+ }
+ return clamp(total,0,1);
+}
+function drawProximityOutline(){
+ if(!encounterActive())return;
+ const now=ac.currentTime;
+ for(const voice of encounterPool){
+  if(!voice.proximity||!voice.source||!objects.includes(voice.source))continue;
+  const intensity=proximityEnvelope(voice,now);
+  if(intensity<=0)continue;
+  const o=voice.source,[r,g,b]=o.color;
+  const bright=.2126*r+.7152*g+.0722*b>150;
+  pulseCtx.save();
+  pulseCtx.translate(o.x,o.y);pulseCtx.rotate(o.angle);
+  pulseCtx.transform(o.scale*o.flip,0,o.skew*o.scale,o.scale,0,0);
+  pulseCtx.globalAlpha=intensity;
+  // A thin contrasting outer edge plus a luminous inner line.
+  pulseCtx.strokeStyle=bright?'#222':'#fff';
+  pulseCtx.lineWidth=2.8/Math.max(.15,o.scale);
+  pulseCtx.lineJoin='miter';pulseCtx.stroke(shape);
+  pulseCtx.strokeStyle=bright?'#fff':'#fff4c4';
+  pulseCtx.lineWidth=1.1/Math.max(.15,o.scale);pulseCtx.stroke(shape);
+  pulseCtx.restore();pulsePainted=true;
+ }
+}
 function drawPulses(){
  if(pulsePainted)clearPulseSurface();
- if(!rings.length)return;
  for(let i=rings.length-1;i>=0;i--){
   const p=rings[i],u=Math.max((pulseTime-p.start)/p.duration,(pulseElapsed-p.created)/MAX_PULSE_MS);
   if(u>=1){rings.splice(i,1);continue;}
@@ -863,12 +895,12 @@ function drawPulses(){
   pulseCtx.strokeStyle='rgb('+p.color.map(Math.round).join(',')+')';
   pulseCtx.stroke();pulsePainted=true;
  }
- pulseCtx.globalAlpha=1;
+ pulseCtx.globalAlpha=1;drawProximityOutline();
 }
 function frame(t){
  let dt=last?Math.min(100,t-last):0;last=t;
- if(running&&!paused){advanceMorph(dt);pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();scanCollisions();acc-=1000/30;}draw(dt);if(rings.length||pulsePainted)drawPulses();}
- else if(dirty){draw();drawPulses();}
+ if(running&&!paused){advanceMorph(dt);pulseTime+=dt*movementRate();pulseElapsed+=dt;acc+=dt;while(acc>=1000/30){step();scanCollisions();acc-=1000/30;}draw(dt);if(rings.length||pulsePainted||encounterActive())drawPulses();}
+ else if(dirty||pulsePainted){if(dirty)draw();drawPulses();}
  updateAudio(t);requestAnimationFrame(frame);
 }
 function fit(){
@@ -1923,7 +1955,7 @@ function scheduleModal(v,source,relative,limit,now,t,proximity=false){
  const spatial=spatialSound(source),attack=proximity?1.2+.6*geo.size:s.stroke?.001:.002+.002*(1-geo.size);
  // Proximity voices swell and dissolve; impact envelopes remain percussive.
  if(proximity)for(const mode of modes)mode.decay=attack+clamp(1.5+mode.decay*.5,1.5,2.8);
- v.proximity=proximity;
+ v.proximity=proximity;v.visualAttack=proximity?attack:0;
  v.source=source;v.colourPitch=colourFeatures(source).pitch;v.followRatio=1;v.followSpread=0;v.followPan=spatial.pan;v.followGain=spatial.gain;v.coupling=couplingRatio(source);v.start=t;
  v.pitchSpan=.25*Math.log(audioSettings.high/audioSettings.low);
  v.minRatio=audioSettings.low/modes[0].frequency;
